@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resources/banner/readme-banner-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="resources/banner/readme-banner-light.png" />
+  <img alt="Compose Highlight for Android" src="resources/banner/readme-banner-dark.png" />
+</picture>
+
 [![CI](https://github.com/hossain-khan/android-compose-highlight/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/android-compose-highlight/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/github/hossain-khan/android-compose-highlight/graph/badge.svg?token=MHCCHQVSLX)](https://codecov.io/github/hossain-khan/android-compose-highlight) [![Maven Central](https://img.shields.io/maven-central/v/dev.hossain/compose-highlight?color=brown)](https://central.sonatype.com/artifact/dev.hossain/compose-highlight)
 [![Android Weekly](https://androidweekly.net/issues/issue-727/badge)](https://androidweekly.net/issues/issue-727) [![Downloads for dev.hossain.codesnippet](https://playbadges.pavi2410.com/badge/downloads?id=dev.hossain.codesnippet&pretty)](https://play.google.com/store/apps/details?id=dev.hossain.codesnippet&pcampaignid=web_share)
