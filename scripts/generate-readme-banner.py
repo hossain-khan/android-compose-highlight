@@ -279,7 +279,7 @@ def main() -> None:
             target_w_2x=1360,
         )
         phone_uri = prep_screenshot(
-            ss_dir / "pixel10proxl-2026.12.11-v0.27.0-dark/07_code_playground.png",
+            ss_dir / "pixel10proxl-2026.12.11-v0.27.0-dark/04_export_card.png",
             tmp_dir / "phone.png",
             top=0.045,
             bottom=0.020,
