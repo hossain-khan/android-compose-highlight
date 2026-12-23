@@ -437,7 +437,7 @@ class HighlightEngineTest {
     fun highlightJsVersionMatchesVersionFormat() =
         runBlocking {
             val version = engine.highlightJsVersion().getOrThrow()
-            // Format: digits and dots, e.g. "11.12.0"
+            // Format: digits and dots, e.g. "11.13.0"
             assertThat(version).matches("\\d+\\.\\d+.*")
         }
 
