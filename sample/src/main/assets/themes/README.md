@@ -1,6 +1,6 @@
 # Highlight.js Themes
 
-This directory contains **266 minified CSS theme files** for
+This directory contains **265 minified CSS theme files** for
 [highlight.js](https://highlightjs.org/) version **11.13.0**, used by the
 `android-compose-highlight` sample app to power the **Theme Gallery** demo tab.
 
@@ -22,7 +22,7 @@ The full list of available themes is also browsable at the
 
 ```
 themes/
-├── a11y-dark.min.css          # 90 root-level themes
+├── a11y-dark.min.css          # 89 root-level themes
 ├── atom-one-dark.min.css
 ├── github.min.css
 ├── ...
@@ -56,7 +56,7 @@ val base16 = context.assets.list("themes/base16")
               ?.map    { "base16/${it.removeSuffix(".min.css")}" }
               ?: emptyList()
 
-val allThemes = (root + base16).sorted()   // 266 themes
+val allThemes = (root + base16).sorted()   // 265 themes
 
 // Load a specific theme by name
 val theme = HighlightTheme.fromAsset(

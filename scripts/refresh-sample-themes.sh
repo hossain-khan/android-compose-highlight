@@ -23,14 +23,23 @@ mkdir -p "$DEST/base16"
 
 API_URL="https://api.cdnjs.com/libraries/highlight.js/$VERSION?fields=files"
 
+# Excluded themes:
+# - github-adaptive: uses CSS `light-dark(...)`, which ThemeParser does not parse because this
+#   library models light/dark switching via separate HighlightTheme instances on
+#   HighlightThemeProvider. Both github.min.css and github-dark.min.css are already bundled.
+#   Keeping github-adaptive in sample assets would render uncolored code in the Theme Gallery.
+EXCLUDED_THEMES="github-adaptive"
+
 THEMES=$(curl -s "$API_URL" | python3 -c "
 import json, sys
+excluded = set('''$EXCLUDED_THEMES'''.split())
 data = json.load(sys.stdin)
 files = data.get('files', [])
 themes = sorted(set(
-    f.split('styles/')[1].replace('.min.css','')
-    for f in files
+    t for f in files
     if 'styles/' in f and f.endswith('.min.css')
+    for t in [f.split('styles/')[1].replace('.min.css', '')]
+    if t not in excluded
 ))
 if not themes:
     sys.exit('ERROR: No .min.css themes found in cdnjs API response for version $VERSION')
