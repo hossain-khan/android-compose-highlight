@@ -1,10 +1,13 @@
 package dev.hossain.highlight.engine.internal
 
 import android.content.Context
+import android.net.http.SslError
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -105,6 +108,10 @@ import java.io.ByteArrayInputStream
 internal class WebViewManager(
     private val context: Context,
 ) {
+    private companion object {
+        const val BRIDGE_URL = "https://appassets.androidplatform.net/assets/compose-highlight/bridge.html"
+    }
+
     private enum class State {
         IDLE,
         INITIALIZING,
@@ -278,6 +285,47 @@ internal class WebViewManager(
                                     }
                                 }
 
+                                override fun onReceivedError(
+                                    view: WebView,
+                                    request: WebResourceRequest,
+                                    error: WebResourceError,
+                                ) {
+                                    handleReceivedError(
+                                        view = view,
+                                        targetGeneration = targetGeneration,
+                                        isForMainFrame = request.isForMainFrame,
+                                        errorCode = error.errorCode,
+                                        description = error.description,
+                                    )
+                                }
+
+                                override fun onReceivedHttpError(
+                                    view: WebView,
+                                    request: WebResourceRequest,
+                                    errorResponse: WebResourceResponse,
+                                ) {
+                                    handleReceivedHttpError(
+                                        view = view,
+                                        targetGeneration = targetGeneration,
+                                        isForMainFrame = request.isForMainFrame,
+                                        statusCode = errorResponse.statusCode,
+                                        reasonPhrase = errorResponse.reasonPhrase,
+                                    )
+                                }
+
+                                override fun onReceivedSslError(
+                                    view: WebView,
+                                    handler: SslErrorHandler,
+                                    error: SslError,
+                                ) {
+                                    handleReceivedSslError(
+                                        view = view,
+                                        targetGeneration = targetGeneration,
+                                        primaryError = error.primaryError,
+                                        cancelHandler = handler::cancel,
+                                    )
+                                }
+
                                 @RequiresApi(Build.VERSION_CODES.O)
                                 override fun onRenderProcessGone(
                                     view: WebView,
@@ -316,7 +364,7 @@ internal class WebViewManager(
                 // Serves local assets over https:// via WebViewAssetLoader - required for
                 // Same-Origin Policy compliance so that highlight.min.js can execute.
                 // https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader
-                view.loadUrl("https://appassets.androidplatform.net/assets/compose-highlight/bridge.html")
+                view.loadUrl(BRIDGE_URL)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 val initEx = HighlightException.WebViewInitFailed(e)
@@ -334,6 +382,143 @@ internal class WebViewManager(
                     // Suppress secondary cleanup exceptions.
                 }
                 throw initEx
+            }
+        }
+    }
+
+    @VisibleForTesting(otherwise = VisibleForTesting.NONE)
+    internal fun currentGenerationForTest(): Int = synchronized(lock) { generation }
+
+    @VisibleForTesting
+    internal fun handleReceivedError(
+        view: WebView,
+        targetGeneration: Int,
+        isForMainFrame: Boolean,
+        errorCode: Int,
+        description: CharSequence?,
+    ) {
+        if (!isForMainFrame) return
+        failInitialization(
+            view = view,
+            targetGeneration = targetGeneration,
+            cause = RuntimeException("Bridge page load failed ($errorCode): $description"),
+        )
+    }
+
+    @VisibleForTesting
+    internal fun handleReceivedHttpError(
+        view: WebView,
+        targetGeneration: Int,
+        isForMainFrame: Boolean,
+        statusCode: Int,
+        reasonPhrase: String?,
+    ) {
+        if (!isForMainFrame || statusCode < 400) return
+        failInitialization(
+            view = view,
+            targetGeneration = targetGeneration,
+            cause = RuntimeException("Bridge HTTP error $statusCode: $reasonPhrase"),
+        )
+    }
+
+    @VisibleForTesting
+    internal fun handleReceivedSslError(
+        view: WebView,
+        targetGeneration: Int,
+        primaryError: Int,
+        cancelHandler: () -> Unit,
+    ) {
+        cancelHandler()
+        failInitialization(
+            view = view,
+            targetGeneration = targetGeneration,
+            cause = RuntimeException("Bridge SSL error: $primaryError"),
+        )
+    }
+
+    /**
+     * Fails an in-flight initialization if the main-frame bridge load reported an error.
+     * Tears down the failed [WebView] and transitions to [State.FAILED] so a subsequent
+     * [initialize] call can retry cleanly.
+     */
+    private fun failInitialization(
+        view: WebView,
+        targetGeneration: Int,
+        cause: Throwable,
+    ) {
+        val shouldDestroy: Boolean
+        synchronized(lock) {
+            if (state != State.INITIALIZING || generation != targetGeneration || view !== webView) {
+                return
+            }
+            shouldDestroy = true
+            state = State.FAILED
+            _isInitialized.value = false
+            webView = null
+            generation++
+
+            val initEx = HighlightException.WebViewInitFailed(cause)
+            if (!readyDeferred.isCompleted) {
+                readyDeferred.completeExceptionally(initEx)
+            } else {
+                readyDeferred =
+                    CompletableDeferred<WebView>().apply {
+                        completeExceptionally(initEx)
+                    }
+            }
+        }
+
+        if (shouldDestroy) {
+            destroyWebViewOnMain(view)
+        }
+    }
+
+    /**
+     * Tears down a hung initialization (e.g. when readiness wait times out) and completes any
+     * pending waiters with [HighlightException.WebViewInitFailed] so the next [initialize]
+     * call can retry cleanly instead of waiting on a stuck deferred forever.
+     */
+    fun failPendingInitialization(cause: Throwable) {
+        val viewToDestroy: WebView?
+        synchronized(lock) {
+            if (state != State.INITIALIZING) return
+            viewToDestroy = webView
+            webView = null
+            state = State.FAILED
+            _isInitialized.value = false
+            generation++
+
+            val initEx = HighlightException.WebViewInitFailed(cause)
+            if (!readyDeferred.isCompleted) {
+                readyDeferred.completeExceptionally(initEx)
+            } else {
+                readyDeferred =
+                    CompletableDeferred<WebView>().apply {
+                        completeExceptionally(initEx)
+                    }
+            }
+        }
+
+        if (viewToDestroy != null) {
+            destroyWebViewOnMain(viewToDestroy)
+        }
+    }
+
+    private fun destroyWebViewOnMain(viewToDestroy: WebView) {
+        // WebView.destroy() must be called on the thread that created it (Main).
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            try {
+                viewToDestroy.destroy()
+            } catch (_: Throwable) {
+                // Suppress secondary cleanup exceptions.
+            }
+        } else {
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    viewToDestroy.destroy()
+                } catch (_: Throwable) {
+                    // Suppress secondary cleanup exceptions.
+                }
             }
         }
     }
@@ -412,22 +597,7 @@ internal class WebViewManager(
         }
 
         if (viewToDestroy != null) {
-            // WebView.destroy() must be called on the thread that created it (Main).
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                try {
-                    viewToDestroy.destroy()
-                } catch (_: Throwable) {
-                    // Suppress secondary cleanup exceptions.
-                }
-            } else {
-                Handler(Looper.getMainLooper()).post {
-                    try {
-                        viewToDestroy.destroy()
-                    } catch (_: Throwable) {
-                        // Suppress secondary cleanup exceptions.
-                    }
-                }
-            }
+            destroyWebViewOnMain(viewToDestroy)
         }
     }
 }

@@ -16,6 +16,7 @@ import dev.hossain.highlight.ui.rememberHighlightEngine
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -147,6 +148,24 @@ public class HighlightEngine(
     private val manager = WebViewManager(context.applicationContext)
 
     /**
+     * Ensures the WebView is initialized and ready, and runs [block], all bounded by
+     * [HighlightException.TIMEOUT_SECONDS]. If readiness times out while initialization is still
+     * in flight, resets the hung WebView so subsequent calls can retry cleanly.
+     */
+    private suspend fun <T> withReadyWebView(block: suspend (WebView) -> T): T =
+        withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+            val webView =
+                try {
+                    manager.initialize()
+                    manager.getReadyWebView()
+                } catch (e: TimeoutCancellationException) {
+                    manager.failPendingInitialization(e)
+                    throw e
+                }
+            block(webView)
+        }
+
+    /**
      * Returns the underlying [WebView] **synchronously** for test-only inspection, or `null`
      * if the engine has not yet been initialized. Tests use this to drive the hidden WebView
      * via Robolectric's `Shadows.shadowOf(...)` without reflection.
@@ -254,9 +273,7 @@ public class HighlightEngine(
     ): Result<HtmlHighlightResult> =
         withEngineErrorHandling {
             mutex.withLock {
-                manager.initialize()
-                val webView = manager.getReadyWebView()
-                withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+                withReadyWebView { webView ->
                     executeJs(webView, code, language)
                 }.map { jsResult ->
                     HtmlHighlightResult(
@@ -431,9 +448,7 @@ public class HighlightEngine(
                 if (cached != null) {
                     Result.success(cached)
                 } else {
-                    manager.initialize()
-                    val webView = manager.getReadyWebView()
-                    withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+                    withReadyWebView { webView ->
                         val (rawResult, _) = evaluateJsRaw(webView, "listLanguages()")
                         if (rawResult == null || rawResult == "null") {
                             throw HighlightException.JsExecutionFailed(
@@ -488,9 +503,7 @@ public class HighlightEngine(
                 if (cached != null) {
                     Result.success(cached)
                 } else {
-                    manager.initialize()
-                    val webView = manager.getReadyWebView()
-                    withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+                    withReadyWebView { webView ->
                         val (rawResult, _) = evaluateJsRaw(webView, "hljsVersion()")
                         if (rawResult == null || rawResult == "null") {
                             throw HighlightException.JsExecutionFailed(
@@ -529,9 +542,7 @@ public class HighlightEngine(
         withEngineErrorHandling {
             val escapedNameOrAlias = escapeForJs(nameOrAlias)
             mutex.withLock {
-                manager.initialize()
-                val webView = manager.getReadyWebView()
-                withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+                withReadyWebView { webView ->
                     val (rawResult, _) = evaluateJsRaw(webView, "getLanguage('$escapedNameOrAlias')")
                     if (rawResult == null) {
                         throw HighlightException.JsExecutionFailed(
@@ -601,9 +612,7 @@ public class HighlightEngine(
             val jsResult =
                 mutex
                     .withLock {
-                        manager.initialize()
-                        val webView = manager.getReadyWebView()
-                        withTimeout(HighlightException.TIMEOUT_SECONDS * 1000L) {
+                        withReadyWebView { webView ->
                             executeJsAuto(webView, code)
                         }
                     }.getOrThrow()
