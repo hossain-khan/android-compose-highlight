@@ -240,15 +240,17 @@ SyntaxHighlightedCode(
 
 ```kotlin
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 
 SyntaxHighlightedCode(
-    code            = snippet,
-    language        = "kotlin",
-    showLineNumbers = true,
-    style           = CodeBlockStyle(
-        lineNumberWidth = 40.dp,
-        lineNumberColor = Color(0xFF888888),
+    code     = snippet,
+    language = "kotlin",
+    style    = CodeBlockStyle(
+        lineNumbers = LineNumberStyle(
+            width = 40.dp,
+            color = Color(0xFF888888),
+        ),
     ),
 )
 ```

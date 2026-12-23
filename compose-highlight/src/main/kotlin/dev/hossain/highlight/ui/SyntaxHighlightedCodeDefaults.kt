@@ -40,9 +40,11 @@ import dev.hossain.highlight.R
  *     textStyle = SyntaxHighlightedCodeDefaults.codeTextStyle.copy(fontSize = 15.sp),
  * )
  *
- * // Start from Compact but widen the line-number gutter
+ * // Start from Compact and enable a wider line-number gutter
  * val myCompact = CodeBlockStyle.Compact.copy(
- *     lineNumberWidth = SyntaxHighlightedCodeDefaults.lineNumberWidth + 16.dp,
+ *     lineNumbers = LineNumberStyle(
+ *         width = SyntaxHighlightedCodeDefaults.lineNumberWidth + 16.dp,
+ *     ),
  * )
  *
  * // Customise the actions slot while keeping the default copy button
@@ -97,6 +99,9 @@ public object SyntaxHighlightedCodeDefaults {
      * or larger typography to fit multi-digit line numbers without wrapping.
      */
     public val lineNumberWidth: Dp = 32.dp
+
+    /** Default horizontal spacing between the line-number gutter and the code text. */
+    public val lineNumberGutterSpacing: Dp = 8.dp
 
     /** Default size (width and height) of the copy button. */
     public val copyButtonSize: Dp = 32.dp

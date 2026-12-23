@@ -34,17 +34,18 @@ HighlightThemeProvider(
     darkHighlightTheme = rememberTomorrowNightTheme(),
 ) {
     // 1. Static Code Block (for docs, snippets, guides)
+    // Note: LineNumberStyle ships in the next release after 0.41.1 (use showLineNumbers = true on 0.41.1).
     SyntaxHighlightedCode(
-        code            = "data class Config(val enableHighlight: Boolean = true)",
-        language        = "kotlin",
-        showLineNumbers = true,
+        code     = "data class Config(val enableHighlight: Boolean = true)",
+        language = "kotlin",
+        style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
     )
 
     // 2. Real-time / LLM Streaming Code Block (zero-flicker progressive rendering)
     StreamingSyntaxHighlightedCode(
-        code            = streamedText,
-        language        = "typescript",
-        showLineNumbers = true,
+        code     = streamedText,
+        language = "typescript",
+        style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
     )
 
     // 3. Interactive Code Editor (debounced inline syntax highlighting)

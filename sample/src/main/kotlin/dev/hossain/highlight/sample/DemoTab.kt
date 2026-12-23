@@ -7,6 +7,8 @@ internal sealed class DemoTab(
 
     data object Styling : DemoTab("Styling")
 
+    data object LinesAndDiff : DemoTab("Lines & Diff")
+
     data object Themes : DemoTab("Themes")
 
     data object ThemeGallery : DemoTab("Theme Gallery")
@@ -28,6 +30,7 @@ internal sealed class DemoTab(
             listOf(
                 Languages,
                 Styling,
+                LinesAndDiff,
                 Themes,
                 ThemeGallery,
                 LiveEditor,

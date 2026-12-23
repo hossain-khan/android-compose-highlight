@@ -36,7 +36,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.sample.R
+import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.ExperimentalHighlightApi
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCodeDefaults
 import kotlinx.coroutines.Job
@@ -282,7 +284,7 @@ internal fun StreamingSection() {
         StreamingSyntaxHighlightedCode(
             code = streamedCode.ifEmpty { " " },
             language = "typescript",
-            showLineNumbers = true,
+            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             debounceMs = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
             triggerOnNewline = triggerOnNewline,
             onHighlightComplete = { result: HighlightResult ->

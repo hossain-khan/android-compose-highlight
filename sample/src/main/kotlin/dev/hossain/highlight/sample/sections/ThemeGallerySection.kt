@@ -45,6 +45,8 @@ import dev.hossain.highlight.engine.HighlightThemeDescriptor
 import dev.hossain.highlight.engine.HljsSelectors
 import dev.hossain.highlight.sample.JAVASCRIPT_EXTENDED_SNIPPET
 import dev.hossain.highlight.sample.R
+import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 
 private val PREVIEW_CODE_SNIPPET =
@@ -465,7 +467,7 @@ private fun AllAssetThemesView() {
             language = "javascript",
             modifier = Modifier.fillMaxWidth(),
             theme = theme,
-            showLineNumbers = true,
+            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
         )
     }
 }

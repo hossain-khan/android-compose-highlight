@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hossain.highlight.engine.HighlightTheme
+import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import org.junit.Rule
 import org.junit.Test
@@ -43,7 +45,7 @@ class LayoutVariantsScreenshotTest {
                 code = code,
                 language = "kotlin",
                 theme = HighlightTheme.tomorrow(),
-                showLineNumbers = true,
+                style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             )
         }
     }

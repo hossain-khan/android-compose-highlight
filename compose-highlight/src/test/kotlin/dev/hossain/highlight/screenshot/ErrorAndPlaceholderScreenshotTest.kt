@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hossain.highlight.engine.HighlightTheme
+import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import org.junit.Rule
 import org.junit.Test
@@ -71,7 +73,7 @@ class ErrorAndPlaceholderScreenshotTest {
                     code = snippet.code,
                     language = snippet.language,
                     theme = HighlightTheme.tomorrow(),
-                    showLineNumbers = true,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                     placeholder = { code ->
                         Text(
                             text = code,

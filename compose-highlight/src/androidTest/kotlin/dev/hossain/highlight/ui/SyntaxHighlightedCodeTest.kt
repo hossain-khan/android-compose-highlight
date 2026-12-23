@@ -114,7 +114,7 @@ class SyntaxHighlightedCodeTest {
                 SyntaxHighlightedCode(
                     code = "line1\nline2\nline3",
                     language = "plaintext",
-                    showLineNumbers = true,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                 )
             }
         }

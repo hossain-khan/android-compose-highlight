@@ -305,26 +305,24 @@ public final class dev/hossain/highlight/ui/CodeBlockStyle {
 	public static final field $stable I
 	public static final field Companion Ldev/hossain/highlight/ui/CodeBlockStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;JFFLandroidx/compose/ui/text/TextStyle;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;JFFLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;Ldev/hossain/highlight/ui/LineNumberStyle;FLandroidx/compose/ui/text/TextStyle;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;Ldev/hossain/highlight/ui/LineNumberStyle;FLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Landroidx/compose/ui/graphics/Shape;
 	public final fun component2 ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun component3 ()Landroidx/compose/foundation/layout/PaddingValues;
-	public final fun component4-0d7_KjU ()J
+	public final fun component4 ()Ldev/hossain/highlight/ui/LineNumberStyle;
 	public final fun component5-D9Ej5fM ()F
-	public final fun component6-D9Ej5fM ()F
-	public final fun component7 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun component6 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun component7-0d7_KjU ()J
 	public final fun component8-0d7_KjU ()J
-	public final fun component9-0d7_KjU ()J
-	public final fun copy-tK2LwIg (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;JFFLandroidx/compose/ui/text/TextStyle;JJ)Ldev/hossain/highlight/ui/CodeBlockStyle;
-	public static synthetic fun copy-tK2LwIg$default (Ldev/hossain/highlight/ui/CodeBlockStyle;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;JFFLandroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Ldev/hossain/highlight/ui/CodeBlockStyle;
+	public final fun copy-jaYXB8g (Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;Ldev/hossain/highlight/ui/LineNumberStyle;FLandroidx/compose/ui/text/TextStyle;JJ)Ldev/hossain/highlight/ui/CodeBlockStyle;
+	public static synthetic fun copy-jaYXB8g$default (Ldev/hossain/highlight/ui/CodeBlockStyle;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/PaddingValues;Ldev/hossain/highlight/ui/LineNumberStyle;FLandroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Ldev/hossain/highlight/ui/CodeBlockStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCopyButtonSize-D9Ej5fM ()F
 	public final fun getFallbackBackgroundColor-0d7_KjU ()J
 	public final fun getFallbackTextColor-0d7_KjU ()J
 	public final fun getHeaderPadding ()Landroidx/compose/foundation/layout/PaddingValues;
-	public final fun getLineNumberColor-0d7_KjU ()J
-	public final fun getLineNumberWidth-D9Ej5fM ()F
+	public final fun getLineNumbers ()Ldev/hossain/highlight/ui/LineNumberStyle;
 	public final fun getPadding ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
@@ -338,6 +336,25 @@ public final class dev/hossain/highlight/ui/CodeBlockStyle$Companion {
 }
 
 public abstract interface annotation class dev/hossain/highlight/ui/ExperimentalHighlightApi : java/lang/annotation/Annotation {
+}
+
+public final class dev/hossain/highlight/ui/GutterLineInfo {
+	public static final field $stable I
+	public fun <init> (IIILdev/hossain/highlight/ui/LineDecoration;)V
+	public synthetic fun <init> (IIILdev/hossain/highlight/ui/LineDecoration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun copy (IIILdev/hossain/highlight/ui/LineDecoration;)Ldev/hossain/highlight/ui/GutterLineInfo;
+	public static synthetic fun copy$default (Ldev/hossain/highlight/ui/GutterLineInfo;IIILdev/hossain/highlight/ui/LineDecoration;ILjava/lang/Object;)Ldev/hossain/highlight/ui/GutterLineInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDecoration ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun getLineIndex ()I
+	public final fun getLineNumber ()I
+	public final fun getTotalLines ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/hossain/highlight/ui/HighlightThemeProviderKt {
@@ -355,6 +372,77 @@ public final class dev/hossain/highlight/ui/HighlightThemeProviderKt {
 	public static final fun rememberGithubLightTheme (Landroidx/compose/runtime/Composer;I)Ldev/hossain/highlight/engine/HighlightTheme;
 	public static final fun rememberTomorrowLightTheme (Landroidx/compose/runtime/Composer;I)Ldev/hossain/highlight/engine/HighlightTheme;
 	public static final fun rememberTomorrowNightTheme (Landroidx/compose/runtime/Composer;I)Ldev/hossain/highlight/engine/HighlightTheme;
+}
+
+public final class dev/hossain/highlight/ui/LineConfig {
+	public static final field $stable I
+	public static final field Companion Ldev/hossain/highlight/ui/LineConfig$Companion;
+	public fun <init> ()V
+	public fun <init> (Lkotlin/ranges/IntRange;ILjava/util/Map;)V
+	public synthetic fun <init> (Lkotlin/ranges/IntRange;ILjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lkotlin/ranges/IntRange;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Lkotlin/ranges/IntRange;ILjava/util/Map;)Ldev/hossain/highlight/ui/LineConfig;
+	public static synthetic fun copy$default (Ldev/hossain/highlight/ui/LineConfig;Lkotlin/ranges/IntRange;ILjava/util/Map;ILjava/lang/Object;)Ldev/hossain/highlight/ui/LineConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDecorations ()Ljava/util/Map;
+	public final fun getLineRange ()Lkotlin/ranges/IntRange;
+	public final fun getStartLine ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/hossain/highlight/ui/LineConfig$Companion {
+	public final fun getDefault ()Ldev/hossain/highlight/ui/LineConfig;
+	public final fun highlighted (Ljava/util/Set;Lkotlin/ranges/IntRange;ILdev/hossain/highlight/ui/LineDecoration;)Ldev/hossain/highlight/ui/LineConfig;
+	public static synthetic fun highlighted$default (Ldev/hossain/highlight/ui/LineConfig$Companion;Ljava/util/Set;Lkotlin/ranges/IntRange;ILdev/hossain/highlight/ui/LineDecoration;ILjava/lang/Object;)Ldev/hossain/highlight/ui/LineConfig;
+}
+
+public final class dev/hossain/highlight/ui/LineDecoration {
+	public static final field $stable I
+	public static final field Companion Ldev/hossain/highlight/ui/LineDecoration$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun copy--OWjLjI (JJ)Ldev/hossain/highlight/ui/LineDecoration;
+	public static synthetic fun copy--OWjLjI$default (Ldev/hossain/highlight/ui/LineDecoration;JJILjava/lang/Object;)Ldev/hossain/highlight/ui/LineDecoration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackgroundColor-0d7_KjU ()J
+	public final fun getDarkBackgroundColor-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/hossain/highlight/ui/LineDecoration$Companion {
+	public final fun getAdded ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun getError ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun getHighlight ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun getRemoved ()Ldev/hossain/highlight/ui/LineDecoration;
+	public final fun getWarning ()Ldev/hossain/highlight/ui/LineDecoration;
+}
+
+public final class dev/hossain/highlight/ui/LineNumberStyle {
+	public static final field $stable I
+	public static final field Companion Ldev/hossain/highlight/ui/LineNumberStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (FJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-D9Ej5fM ()F
+	public final fun component2-0d7_KjU ()J
+	public final fun copy-cXLIe8U (FJ)Ldev/hossain/highlight/ui/LineNumberStyle;
+	public static synthetic fun copy-cXLIe8U$default (Ldev/hossain/highlight/ui/LineNumberStyle;FJILjava/lang/Object;)Ldev/hossain/highlight/ui/LineNumberStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getWidth-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/hossain/highlight/ui/LineNumberStyle$Companion {
+	public final fun getDefault ()Ldev/hossain/highlight/ui/LineNumberStyle;
 }
 
 public final class dev/hossain/highlight/ui/RememberHighlightEngineKt {
@@ -382,7 +470,7 @@ public final class dev/hossain/highlight/ui/StreamingSyntaxHighlightedCodeDefaul
 }
 
 public final class dev/hossain/highlight/ui/StreamingSyntaxHighlightedCodeKt {
-	public static final fun StreamingSyntaxHighlightedCode (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/hossain/highlight/engine/HighlightTheme;Ldev/hossain/highlight/ui/CodeBlockStyle;ZJZJLandroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final fun StreamingSyntaxHighlightedCode (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/hossain/highlight/engine/HighlightTheme;Ldev/hossain/highlight/ui/CodeBlockStyle;Ldev/hossain/highlight/ui/LineConfig;JZJLandroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class dev/hossain/highlight/ui/SyntaxHighlightedCodeDefaults {
@@ -396,13 +484,14 @@ public final class dev/hossain/highlight/ui/SyntaxHighlightedCodeDefaults {
 	public final fun getFallbackBackgroundColor-0d7_KjU ()J
 	public final fun getFallbackTextColor-0d7_KjU ()J
 	public final fun getHeaderPadding ()Landroidx/compose/foundation/layout/PaddingValues;
+	public final fun getLineNumberGutterSpacing-D9Ej5fM ()F
 	public final fun getLineNumberWidth-D9Ej5fM ()F
 	public final fun getPadding ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
 }
 
 public final class dev/hossain/highlight/ui/SyntaxHighlightedCodeKt {
-	public static final fun SyntaxHighlightedCode (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/hossain/highlight/engine/HighlightTheme;Ldev/hossain/highlight/ui/CodeBlockStyle;ZLandroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun SyntaxHighlightedCode (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/hossain/highlight/engine/HighlightTheme;Ldev/hossain/highlight/ui/CodeBlockStyle;Ldev/hossain/highlight/ui/LineConfig;Landroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class dev/hossain/highlight/ui/SyntaxHighlightedTextEditorDefaults {

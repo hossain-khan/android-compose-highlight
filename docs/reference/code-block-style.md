@@ -26,11 +26,11 @@ CodeBlockStyle.Compact
 
 ```kotlin
 val myStyle = CodeBlockStyle(
-    shape           = RoundedCornerShape(4.dp),
-    padding         = PaddingValues(8.dp),
-    headerPadding   = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    lineNumberWidth = 40.dp,
-    copyButtonSize  = 24.dp,
+    shape          = RoundedCornerShape(4.dp),
+    padding        = PaddingValues(8.dp),
+    headerPadding  = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    lineNumbers    = LineNumberStyle(width = 40.dp, color = Color.Gray),
+    copyButtonSize = 24.dp,
 )
 
 SyntaxHighlightedCode(code = snippet, language = "bash", style = myStyle)

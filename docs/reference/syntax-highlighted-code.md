@@ -22,8 +22,9 @@ Full API in Dokka:
 
 - `language` - highlight.js language id (`"kotlin"`, `"python"`, `"sql"`, etc).
 - `theme` - pass explicitly, or rely on `HighlightThemeProvider`.
-- `style` - controls code block visuals (`CodeBlockStyle`).
-- `showLineNumbers` - enables line-number gutter.
+- `style` - controls code block visuals (`CodeBlockStyle`, including optional `lineNumbers: LineNumberStyle?`).
+- `lineConfig` - optional `LineConfig` for `lineRange` windowing, `startLine` offset, and per-line background `decorations`.
+- `gutterContent` - optional composable slot replacing the default line-number gutter for each displayed line.
 - `scrollState` - hoisted horizontal scroll state. Pass one when you need to control or observe
   horizontal position from outside the composable.
 - `languageLabel` - slot for the language badge in the header, or `null` to hide.
@@ -41,7 +42,9 @@ Full API in Dokka:
 ### Use with `HighlightThemeProvider` (recommended)
 
 ```kotlin
+import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.HighlightThemeProvider
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.rememberTomorrowNightTheme
 import dev.hossain.highlight.ui.rememberTomorrowLightTheme
@@ -51,9 +54,9 @@ HighlightThemeProvider(
     darkHighlightTheme  = rememberTomorrowNightTheme(),
 ) {
     SyntaxHighlightedCode(
-        code            = snippet,
-        language        = "kotlin",
-        showLineNumbers = true,
+        code     = snippet,
+        language = "kotlin",
+        style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
     )
 }
 ```

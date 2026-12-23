@@ -59,8 +59,9 @@ Unlike `SyntaxHighlightedCode` (which uses fade-in animations and resets in-flig
 - `code` - The current source code string (growing dynamically or static).
 - `language` - Highlight.js language identifier (e.g. `"kotlin"`, `"python"`, `"json"`).
 - `theme` - Active theme, defaults to `LocalHighlightTheme.current`.
-- `style` - Visual style configuration (`CodeBlockStyle`).
-- `showLineNumbers` - Whether to show the line number gutter on the left.
+- `style` - Visual style configuration (`CodeBlockStyle`, including optional `lineNumbers: LineNumberStyle?`).
+- `lineConfig` - Optional `LineConfig` for `lineRange` windowing, `startLine` offset, and per-line background `decorations`.
+- `gutterContent` - Optional composable slot replacing the default line-number gutter for each displayed line.
 - `debounceMs` - Delay in milliseconds to wait after the last token before triggering an idle highlight call. Defaults to `StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS` (200 ms).
 - `triggerOnNewline` - Whether to trigger a background highlight run when a new newline (`\n`) is detected in the stream, progressively styling completed lines. Defaults to `true`.
 - `minThrottleMs` - Minimum interval in milliseconds between consecutive newline-triggered highlight runs. Defaults to `StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS` (150 ms).
@@ -117,9 +118,9 @@ fun ChatCodeSnippet(
         darkHighlightTheme  = rememberAtomOneDarkTheme(),
     ) {
         StreamingSyntaxHighlightedCode(
-            code            = streamedCode,
-            language        = language,
-            showLineNumbers = true,
+            code     = streamedCode,
+            language = language,
+            style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
         )
     }
 }
@@ -134,10 +135,10 @@ fun StreamingScreen(viewModel: ChatViewModel = viewModel()) {
     val streamedCode by viewModel.codeFlow.collectAsState(initial = "")
 
     StreamingSyntaxHighlightedCode(
-        code            = streamedCode,
-        language        = "kotlin",
-        showLineNumbers = true,
-        debounceMs      = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
+        code       = streamedCode,
+        language   = "kotlin",
+        style      = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+        debounceMs = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
     )
 }
 ```

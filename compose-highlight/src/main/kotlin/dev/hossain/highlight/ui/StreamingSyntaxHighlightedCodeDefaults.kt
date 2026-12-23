@@ -21,7 +21,7 @@ package dev.hossain.highlight.ui
  *         StreamingSyntaxHighlightedCode(
  *             code = streamedCode,
  *             language = language,
- *             showLineNumbers = true,
+ *             style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
  *             debounceMs = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
  *             triggerOnNewline = true,
  *             minThrottleMs = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS,
