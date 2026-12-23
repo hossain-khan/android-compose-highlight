@@ -264,8 +264,8 @@ public class HighlightEngine(
      *   or unrecognized by Highlight.js, returns escaped plain text without running automatic
      *   language detection. Use [highlightAuto] if automatic language detection is desired.
      * @return [Result] wrapping an [HtmlHighlightResult] (html + timing), or [Result.failure]
-     *   with a [HighlightException] on error. Returns [HighlightException.Timeout] if the
-     *   JavaScript call does not complete within the timeout window.
+     *   with a [HighlightException] on error. Returns [HighlightException.Timeout] if WebView
+     *   bridge readiness or the JavaScript call does not complete within the timeout window.
      */
     public suspend fun highlightToHtml(
         code: String,
@@ -436,8 +436,8 @@ public class HighlightEngine(
      * @return [Result] wrapping a sorted [List] of language name strings (e.g. `"kotlin"`,
      *   `"java"`, `"python"`), or [Result.failure] with a [HighlightException] on failure.
      *   Possible failures: [HighlightException.WebViewInitFailed] if the WebView could not be
-     *   initialized, [HighlightException.Timeout] if the JS call exceeds the timeout, or
-     *   [HighlightException.JsExecutionFailed] for other JS errors.
+     *   initialized, [HighlightException.Timeout] if WebView bridge readiness or the JS call
+     *   exceeds the timeout, or [HighlightException.JsExecutionFailed] for other JS errors.
      */
     public suspend fun supportedLanguages(): Result<List<String>> {
         cachedLanguages?.let { return Result.success(it) }
@@ -491,8 +491,8 @@ public class HighlightEngine(
      *
      * @return [Result] wrapping the version string, or [Result.failure] with a [HighlightException]
      *   on failure. Possible failures: [HighlightException.WebViewInitFailed] if the WebView could
-     *   not be initialized, [HighlightException.Timeout] if the JS call exceeds the timeout, or
-     *   [HighlightException.JsExecutionFailed] for other JS errors.
+     *   not be initialized, [HighlightException.Timeout] if WebView bridge readiness or the JS
+     *   call exceeds the timeout, or [HighlightException.JsExecutionFailed] for other JS errors.
      */
     public suspend fun highlightJsVersion(): Result<String> {
         cachedVersion?.let { return Result.success(it) }
