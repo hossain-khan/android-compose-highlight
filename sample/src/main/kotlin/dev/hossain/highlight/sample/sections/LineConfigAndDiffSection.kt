@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -250,19 +252,32 @@ internal fun LineConfigAndDiffSection(
             lineConfig = diagnosticsConfig,
             onCopyClick = onCopyClick,
             gutterContent = { info ->
-                val dotColor =
+                val (markerSymbol, markerColor, severityLabel) =
                     when (info.decoration) {
-                        LineDecoration.Error -> Color(0xFFF85149)
-                        LineDecoration.Warning -> Color(0xFFD29922)
-                        else -> null
+                        LineDecoration.Error -> Triple("×", Color(0xFFF85149), "Error")
+                        LineDecoration.Warning -> Triple("▲", Color(0xFFD29922), "Warning")
+                        else -> Triple("", null, null)
+                    }
+                val description =
+                    if (severityLabel != null) {
+                        "$severityLabel on line ${info.lineNumber}"
+                    } else {
+                        "Line ${info.lineNumber}"
                     }
                 Row(
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Box(modifier = Modifier.size(7.dp), contentAlignment = Alignment.Center) {
-                        if (dotColor != null) {
-                            Box(modifier = Modifier.size(7.dp).background(dotColor, CircleShape))
+                    Box(modifier = Modifier.size(12.dp), contentAlignment = Alignment.Center) {
+                        if (markerColor != null) {
+                            Text(
+                                text = markerSymbol,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                color = markerColor,
+                            )
                         }
                     }
                     Text(
@@ -270,7 +285,7 @@ internal fun LineConfigAndDiffSection(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
                         color =
-                            dotColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                            markerColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                     )
                 }
             },

@@ -1,7 +1,6 @@
 package dev.hossain.highlight.ui.internal
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -15,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.GutterLineInfo
 import dev.hossain.highlight.ui.LineConfig
+import dev.hossain.highlight.ui.LineDecoration
 import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import kotlin.math.roundToInt
@@ -44,8 +45,12 @@ import kotlin.math.roundToInt
  *   and text measurement stay fast and accurate.
  * - Uses a single `Text` fast-path for default sequential line numbers (zero extra layout nodes).
  * - Uses a [TextLayoutResult]-driven [PixelAlignedGutter] when a custom `gutterContent` slot
- *   is provided, guaranteeing exact vertical alignment with every logical line.
- * - Draws full-width line decoration background tints behind gutter, spacing, padding, and code.
+ *   is provided, wrapping each line slot in a `Box` so every logical line contributes exactly
+ *   one measurable and stays pixel-aligned with the code body.
+ * - Skips line counting completely when no gutter and no decorations are active.
+ * - Renders no gutter entries or decorations when [isOutOfRange] is `true`.
+ * - Draws full-width line decoration background tints behind gutter, spacing, padding, and code,
+ *   extending to at least [minWidth] (viewport width) for short code blocks.
  */
 @Composable
 internal fun CodeLineBlock(
@@ -58,10 +63,12 @@ internal fun CodeLineBlock(
     lineConfig: LineConfig,
     gutterContent: (@Composable (GutterLineInfo) -> Unit)?,
     modifier: Modifier = Modifier,
+    isOutOfRange: Boolean = false,
+    minWidth: Dp = Dp.Unspecified,
     placeholder: (@Composable () -> Unit)? = null,
 ) {
     val lineNumbersStyle = style.lineNumbers
-    val showAnyGutter = gutterContent != null || lineNumbersStyle != null
+    val showAnyGutter = !isOutOfRange && (gutterContent != null || lineNumbersStyle != null)
     val layoutDirection = LocalLayoutDirection.current
     val padding = style.padding
     val startPadding = padding.calculateStartPadding(layoutDirection)
@@ -71,20 +78,37 @@ internal fun CodeLineBlock(
 
     // Text rendered inside the code body (guaranteed to match what the gutter aligns against).
     val effectiveText = displayAnnotated?.text ?: displayRaw
-    val hasDecorations = placeholder == null && lineConfig.decorations.isNotEmpty()
+    val hasDecorations = !isOutOfRange && placeholder == null && lineConfig.decorations.isNotEmpty()
 
     // Memoize line-start offsets only when needed for highlight drawing or custom gutter alignment.
-    val needsOffsets = placeholder == null && (hasDecorations || gutterContent != null)
+    val needsOffsets = !isOutOfRange && placeholder == null && (hasDecorations || gutterContent != null)
     val lineStartOffsets =
         remember(effectiveText, needsOffsets) {
             if (needsOffsets) computeLineStartOffsets(effectiveText) else IntArray(0)
         }
     val lineCount =
-        remember(effectiveText, needsOffsets, lineStartOffsets) {
-            if (needsOffsets) lineStartOffsets.size else countLines(effectiveText)
+        remember(effectiveText, isOutOfRange, needsOffsets, showAnyGutter, lineStartOffsets) {
+            when {
+                isOutOfRange -> 0
+                needsOffsets -> lineStartOffsets.size
+                showAnyGutter -> countLines(effectiveText)
+                else -> 0
+            }
         }
 
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+    val density = LocalDensity.current
+    val fallbackLineHeightDp =
+        remember(codeTextStyle.lineHeight, density) {
+            with(density) {
+                if (codeTextStyle.lineHeight.isSp) {
+                    codeTextStyle.lineHeight.toDp()
+                } else {
+                    SyntaxHighlightedCodeDefaults.codeTextStyle.lineHeight.toDp()
+                }
+            }
+        }
 
     val highlightDrawModifier =
         if (hasDecorations) {
@@ -92,6 +116,7 @@ internal fun CodeLineBlock(
                 val layout = textLayoutResult ?: return@drawBehind
                 val maxLineIndex = layout.lineCount - 1
                 if (maxLineIndex < 0) return@drawBehind
+                val layoutText = layout.layoutInput.text.text
 
                 for (i in 0 until lineCount) {
                     val lineNumber = lineConfig.startLine + i
@@ -99,12 +124,12 @@ internal fun CodeLineBlock(
                     val color = resolveLineBackgroundColor(decoration, isDarkTheme)
                     if (color == Color.Unspecified || color.alpha == 0f) continue
 
-                    val startOffset = lineStartOffsets[i].coerceIn(0, layout.layoutInput.text.length)
+                    val startOffset = lineStartOffsets[i].coerceIn(0, layoutText.length)
                     val endOffset =
                         if (i + 1 < lineCount) {
-                            (lineStartOffsets[i + 1] - 1).coerceIn(startOffset, layout.layoutInput.text.length)
+                            computeLineEndOffset(layoutText, startOffset, lineStartOffsets[i + 1])
                         } else {
-                            layout.layoutInput.text.length
+                            layoutText.length
                         }
                     val firstVisualLine = layout.getLineForOffset(startOffset).coerceIn(0, maxLineIndex)
                     val lastVisualLine = layout.getLineForOffset(endOffset).coerceIn(firstVisualLine, maxLineIndex)
@@ -122,6 +147,13 @@ internal fun CodeLineBlock(
             Modifier
         }
 
+    val minWidthModifier =
+        if (hasDecorations && minWidth != Dp.Unspecified) {
+            Modifier.widthIn(min = minWidth)
+        } else {
+            Modifier
+        }
+
     // Apply vertical padding outside the highlight container so layout.getLineTop(0) == 0f
     // aligns directly with the drawBehind origin; keep horizontal padding inside so background
     // highlights span smoothly across start and end padding.
@@ -129,9 +161,18 @@ internal fun CodeLineBlock(
         modifier =
             modifier
                 .padding(top = topPadding, bottom = bottomPadding)
+                .then(minWidthModifier)
                 .then(highlightDrawModifier),
     ) {
-        if (!showAnyGutter && placeholder == null) {
+        if (isOutOfRange) {
+            // Window starts past the end of the source (e.g. during streaming): render no
+            // phantom blank line number or decorations.
+            if (placeholder != null) {
+                Box(modifier = Modifier.padding(start = startPadding, end = endPadding)) {
+                    placeholder()
+                }
+            }
+        } else if (!showAnyGutter && placeholder == null) {
             // Fast path: no gutter at all.
             CodeText(
                 annotated = displayAnnotated,
@@ -149,7 +190,7 @@ internal fun CodeLineBlock(
                         startLine = lineConfig.startLine,
                         decorations = lineConfig.decorations,
                         textLayoutResult = if (placeholder == null) textLayoutResult else null,
-                        fallbackLineHeightDp = with(LocalDensity.current) { codeTextStyle.lineHeight.toDp() },
+                        fallbackLineHeightDp = fallbackLineHeightDp,
                         minWidth = lineNumbersStyle?.width ?: SyntaxHighlightedCodeDefaults.lineNumberWidth,
                         gutterContent = gutterContent,
                     )
@@ -239,13 +280,16 @@ private fun DefaultLineNumberGutter(
  * Custom [Layout] placing each caller-provided `gutterContent` slot at the exact vertical
  * coordinate reported by [textLayoutResult], keeping icons, dots, and custom formatted numbers
  * pixel-aligned with the single code `Text`.
+ *
+ * Each slot invocation is wrapped in a [Box] so callers may emit zero, one, or multiple child
+ * composables without breaking the 1:1 line-to-measurable mapping.
  */
 @Composable
 private fun PixelAlignedGutter(
     lineCount: Int,
     lineStartOffsets: IntArray,
     startLine: Int,
-    decorations: Map<Int, dev.hossain.highlight.ui.LineDecoration>,
+    decorations: Map<Int, LineDecoration>,
     textLayoutResult: TextLayoutResult?,
     fallbackLineHeightDp: Dp,
     minWidth: Dp,
@@ -259,32 +303,39 @@ private fun PixelAlignedGutter(
         content = {
             for (i in 0 until lineCount) {
                 val lineNumber = startLine + i
-                gutterContent(
-                    GutterLineInfo(
-                        lineNumber = lineNumber,
-                        lineIndex = i,
-                        totalLines = lineCount,
-                        decoration = decorations[lineNumber],
-                    ),
-                )
+                Box(contentAlignment = Alignment.CenterEnd) {
+                    gutterContent(
+                        GutterLineInfo(
+                            lineNumber = lineNumber,
+                            lineIndex = i,
+                            totalLines = lineCount,
+                            decoration = decorations[lineNumber],
+                        ),
+                    )
+                }
             }
         },
     ) { measurables, constraints ->
         val layoutResult = textLayoutResult
         val maxVisualLine = (layoutResult?.lineCount ?: 0) - 1
-        val textLength = layoutResult?.layoutInput?.text?.length ?: 0
+        val layoutText =
+            layoutResult
+                ?.layoutInput
+                ?.text
+                ?.text
+                .orEmpty()
 
         val lineTops = IntArray(measurables.size)
         val lineHeights = IntArray(measurables.size)
 
         for (i in measurables.indices) {
             if (layoutResult != null && maxVisualLine >= 0 && i < lineStartOffsets.size) {
-                val startOffset = lineStartOffsets[i].coerceIn(0, textLength)
+                val startOffset = lineStartOffsets[i].coerceIn(0, layoutText.length)
                 val endOffset =
                     if (i + 1 < lineStartOffsets.size) {
-                        (lineStartOffsets[i + 1] - 1).coerceIn(startOffset, textLength)
+                        computeLineEndOffset(layoutText, startOffset, lineStartOffsets[i + 1])
                     } else {
-                        textLength
+                        layoutText.length
                     }
                 val firstVisual = layoutResult.getLineForOffset(startOffset).coerceIn(0, maxVisualLine)
                 val lastVisual = layoutResult.getLineForOffset(endOffset).coerceIn(firstVisual, maxVisualLine)

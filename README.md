@@ -34,6 +34,7 @@ HighlightThemeProvider(
     darkHighlightTheme = rememberTomorrowNightTheme(),
 ) {
     // 1. Static Code Block (for docs, snippets, guides)
+    // Note: LineNumberStyle ships in the next release after 0.41.1 (use showLineNumbers = true on 0.41.1).
     SyntaxHighlightedCode(
         code     = "data class Config(val enableHighlight: Boolean = true)",
         language = "kotlin",

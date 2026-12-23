@@ -8,6 +8,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
@@ -39,8 +41,8 @@ import dev.hossain.highlight.ui.internal.CodeLineBlock
 import dev.hossain.highlight.ui.internal.DefaultActionsSentinel
 import dev.hossain.highlight.ui.internal.DefaultHeaderSentinel
 import dev.hossain.highlight.ui.internal.DefaultLanguageLabelSentinel
-import dev.hossain.highlight.ui.internal.sliceAnnotatedString
-import dev.hossain.highlight.ui.internal.sliceText
+import dev.hossain.highlight.ui.internal.sliceAnnotatedStringOrNull
+import dev.hossain.highlight.ui.internal.sliceTextOrNull
 import kotlinx.coroutines.launch
 
 /**
@@ -272,10 +274,12 @@ public fun SyntaxHighlightedCode(
     val themedLineNumStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = lineNumberColor) }
 
     val lineRange = lineConfig.lineRange
-    val displayedRawCode =
+    val displayedRawCodeOrNull =
         remember(code, lineRange) {
-            if (lineRange != null) sliceText(code, lineRange) else code
+            if (lineRange != null) sliceTextOrNull(code, lineRange) else code
         }
+    val isOutOfRange = displayedRawCodeOrNull == null
+    val displayedRawCode = displayedRawCodeOrNull ?: ""
 
     // In Android Studio Preview, WebView cannot be created. Render a themed fallback
     // (using the active theme's background and text colors) so that @Preview composables
@@ -296,6 +300,7 @@ public fun SyntaxHighlightedCode(
                 style = style,
                 lineConfig = lineConfig,
                 gutterContent = gutterContent,
+                isOutOfRange = isOutOfRange,
             )
         }
         return
@@ -359,41 +364,16 @@ public fun SyntaxHighlightedCode(
                 }
             }
 
-            Box(modifier = Modifier.horizontalScroll(scrollState)) {
-                val highlighted = highlightedState.value
-                val placeholderContent = placeholder
-                val shouldShowPlaceholder = highlighted == null && placeholderContent != null && !highlightFailed
-                if (shouldShowPlaceholder) {
-                    SelectionContainer {
-                        CodeLineBlock(
-                            displayAnnotated = null,
-                            displayRaw = displayedRawCode,
-                            codeTextStyle = themedCodeStyle,
-                            lineNumTextStyle = themedLineNumStyle,
-                            isDarkTheme = isDarkTheme,
-                            style = style,
-                            lineConfig = lineConfig,
-                            gutterContent = gutterContent,
-                            placeholder = { placeholderContent(displayedRawCode) },
-                        )
-                    }
-                } else {
-                    AnimatedContent(
-                        targetState = highlighted,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "syntax-highlight-fade",
-                    ) { animatedHighlighted ->
-                        val displayedAnnotated =
-                            remember(animatedHighlighted, lineRange) {
-                                if (animatedHighlighted != null && lineRange != null) {
-                                    sliceAnnotatedString(animatedHighlighted, lineRange)
-                                } else {
-                                    animatedHighlighted
-                                }
-                            }
+            BoxWithConstraints {
+                val viewportMinWidth = if (constraints.hasBoundedWidth) maxWidth else Dp.Unspecified
+                Box(modifier = Modifier.horizontalScroll(scrollState)) {
+                    val highlighted = highlightedState.value
+                    val placeholderContent = placeholder
+                    val shouldShowPlaceholder = highlighted == null && placeholderContent != null && !highlightFailed
+                    if (shouldShowPlaceholder) {
                         SelectionContainer {
                             CodeLineBlock(
-                                displayAnnotated = displayedAnnotated,
+                                displayAnnotated = null,
                                 displayRaw = displayedRawCode,
                                 codeTextStyle = themedCodeStyle,
                                 lineNumTextStyle = themedLineNumStyle,
@@ -401,7 +381,39 @@ public fun SyntaxHighlightedCode(
                                 style = style,
                                 lineConfig = lineConfig,
                                 gutterContent = gutterContent,
+                                isOutOfRange = isOutOfRange,
+                                minWidth = viewportMinWidth,
+                                placeholder = { placeholderContent(displayedRawCode) },
                             )
+                        }
+                    } else {
+                        AnimatedContent(
+                            targetState = highlighted,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "syntax-highlight-fade",
+                        ) { animatedHighlighted ->
+                            val displayedAnnotated =
+                                remember(animatedHighlighted, lineRange) {
+                                    if (animatedHighlighted != null && lineRange != null) {
+                                        sliceAnnotatedStringOrNull(animatedHighlighted, lineRange)
+                                    } else {
+                                        animatedHighlighted
+                                    }
+                                }
+                            SelectionContainer {
+                                CodeLineBlock(
+                                    displayAnnotated = displayedAnnotated,
+                                    displayRaw = displayedRawCode,
+                                    codeTextStyle = themedCodeStyle,
+                                    lineNumTextStyle = themedLineNumStyle,
+                                    isDarkTheme = isDarkTheme,
+                                    style = style,
+                                    lineConfig = lineConfig,
+                                    gutterContent = gutterContent,
+                                    isOutOfRange = isOutOfRange,
+                                    minWidth = viewportMinWidth,
+                                )
+                            }
                         }
                     }
                 }

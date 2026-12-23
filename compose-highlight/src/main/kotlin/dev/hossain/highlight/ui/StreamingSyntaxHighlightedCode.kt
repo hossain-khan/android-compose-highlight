@@ -4,6 +4,7 @@ import android.content.ClipData
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
@@ -33,8 +35,8 @@ import dev.hossain.highlight.ui.internal.CodeLineBlock
 import dev.hossain.highlight.ui.internal.DefaultActionsSentinel
 import dev.hossain.highlight.ui.internal.DefaultHeaderSentinel
 import dev.hossain.highlight.ui.internal.DefaultLanguageLabelSentinel
-import dev.hossain.highlight.ui.internal.sliceAnnotatedString
-import dev.hossain.highlight.ui.internal.sliceText
+import dev.hossain.highlight.ui.internal.sliceAnnotatedStringOrNull
+import dev.hossain.highlight.ui.internal.sliceTextOrNull
 import kotlinx.coroutines.launch
 
 /**
@@ -151,10 +153,12 @@ public fun StreamingSyntaxHighlightedCode(
     val themedLineNumStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = lineNumberColor) }
 
     val lineRange = lineConfig.lineRange
-    val displayedRawCode =
+    val displayedRawCodeOrNull =
         remember(code, lineRange) {
-            if (lineRange != null) sliceText(code, lineRange) else code
+            if (lineRange != null) sliceTextOrNull(code, lineRange) else code
         }
+    val isOutOfRange = displayedRawCodeOrNull == null
+    val displayedRawCode = displayedRawCodeOrNull ?: ""
 
     if (LocalInspectionMode.current) {
         Surface(
@@ -172,6 +176,7 @@ public fun StreamingSyntaxHighlightedCode(
                 style = style,
                 lineConfig = lineConfig,
                 gutterContent = gutterContent,
+                isOutOfRange = isOutOfRange,
             )
         }
         return
@@ -190,7 +195,7 @@ public fun StreamingSyntaxHighlightedCode(
         )
     val displayedAnnotated =
         remember(highlightedCode, lineRange) {
-            if (lineRange != null) sliceAnnotatedString(highlightedCode, lineRange) else highlightedCode
+            if (lineRange != null) sliceAnnotatedStringOrNull(highlightedCode, lineRange) else highlightedCode
         }
 
     val clipboard = LocalClipboard.current
@@ -241,18 +246,23 @@ public fun StreamingSyntaxHighlightedCode(
                 header = header,
             )
 
-            Box(modifier = Modifier.horizontalScroll(scrollState)) {
-                SelectionContainer {
-                    CodeLineBlock(
-                        displayAnnotated = displayedAnnotated,
-                        displayRaw = displayedRawCode,
-                        codeTextStyle = themedCodeStyle,
-                        lineNumTextStyle = themedLineNumStyle,
-                        isDarkTheme = isDarkTheme,
-                        style = style,
-                        lineConfig = lineConfig,
-                        gutterContent = gutterContent,
-                    )
+            BoxWithConstraints {
+                val viewportMinWidth = if (constraints.hasBoundedWidth) maxWidth else Dp.Unspecified
+                Box(modifier = Modifier.horizontalScroll(scrollState)) {
+                    SelectionContainer {
+                        CodeLineBlock(
+                            displayAnnotated = displayedAnnotated,
+                            displayRaw = displayedRawCode,
+                            codeTextStyle = themedCodeStyle,
+                            lineNumTextStyle = themedLineNumStyle,
+                            isDarkTheme = isDarkTheme,
+                            style = style,
+                            lineConfig = lineConfig,
+                            gutterContent = gutterContent,
+                            isOutOfRange = isOutOfRange,
+                            minWidth = viewportMinWidth,
+                        )
+                    }
                 }
             }
         }

@@ -6,12 +6,15 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.google.common.truth.Truth.assertThat
+import dev.hossain.highlight.ui.internal.computeLineEndOffset
 import dev.hossain.highlight.ui.internal.computeLineStartOffsets
 import dev.hossain.highlight.ui.internal.countLines
 import dev.hossain.highlight.ui.internal.findLineRangeOffsets
 import dev.hossain.highlight.ui.internal.resolveLineBackgroundColor
 import dev.hossain.highlight.ui.internal.sliceAnnotatedString
+import dev.hossain.highlight.ui.internal.sliceAnnotatedStringOrNull
 import dev.hossain.highlight.ui.internal.sliceText
+import dev.hossain.highlight.ui.internal.sliceTextOrNull
 import org.junit.Test
 
 /**
@@ -124,5 +127,29 @@ class LineSlicingTest {
         val unspecified = LineDecoration()
         assertThat(resolveLineBackgroundColor(unspecified, isDarkTheme = false)).isNotEqualTo(Color.Unspecified)
         assertThat(resolveLineBackgroundColor(unspecified, isDarkTheme = true)).isNotEqualTo(Color.Unspecified)
+    }
+
+    @Test
+    fun `countLines, offsets, and slicing handle CRLF and CR delimiters`() {
+        val crlf = "one\r\ntwo\r\nthree"
+        assertThat(countLines(crlf)).isEqualTo(3)
+        assertThat(computeLineStartOffsets(crlf).toList()).containsExactly(0, 5, 10).inOrder()
+        assertThat(computeLineEndOffset(crlf, 0, 5)).isEqualTo(3)
+        assertThat(sliceText(crlf, 1..1)).isEqualTo("one")
+        assertThat(sliceText(crlf, 2..3)).isEqualTo("two\r\nthree")
+
+        val crOnly = "a\rb\rc"
+        assertThat(countLines(crOnly)).isEqualTo(3)
+        assertThat(computeLineStartOffsets(crOnly).toList()).containsExactly(0, 2, 4).inOrder()
+        assertThat(computeLineEndOffset(crOnly, 0, 2)).isEqualTo(1)
+        assertThat(sliceText(crOnly, 1..1)).isEqualTo("a")
+        assertThat(sliceText(crOnly, 2..2)).isEqualTo("b")
+    }
+
+    @Test
+    fun `sliceOrNull distinguishes out-of-range from blank line`() {
+        assertThat(sliceTextOrNull("a\nb", 5..8)).isNull()
+        assertThat(sliceAnnotatedStringOrNull(AnnotatedString("a\nb"), 5..8)).isNull()
+        assertThat(sliceTextOrNull("a\n\nb", 2..2)).isEqualTo("")
     }
 }

@@ -6,6 +6,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.highlight.engine.HighlightTheme
@@ -137,5 +140,79 @@ class LineConfigAndGutterRobolectricTest {
         }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("val x = 1\nval y = 2", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `custom gutter does not crash with unspecified lineHeight`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "line1\nline2",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(textStyle = TextStyle(lineHeight = TextUnit.Unspecified)),
+                    gutterContent = { info -> Text("${info.lineNumber}") },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("1", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `custom gutter does not crash with em lineHeight`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "line1\nline2",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(textStyle = TextStyle(lineHeight = 1.4.em)),
+                    gutterContent = { info -> Text("${info.lineNumber}") },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("1", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `custom gutter handles conditional empty and multi-child slots without crashing`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "line1\nline2\nline3",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    lineConfig = LineConfig(decorations = mapOf(2 to LineDecoration.Added)),
+                    gutterContent = { info ->
+                        if (info.decoration == LineDecoration.Added) {
+                            Text("+")
+                            Text("${info.lineNumber}")
+                        }
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("+", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("2", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `out-of-range lineRange renders no phantom gutter line number`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "only one line",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig = LineConfig(lineRange = 35..40),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("35", useUnmergedTree = true).assertDoesNotExist()
     }
 }

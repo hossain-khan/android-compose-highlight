@@ -61,11 +61,14 @@ The composable shows unstyled monospace text immediately and fades in highlighte
 ### Show line numbers
 
 ```kotlin
+import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 
+// Uses the next release API (on 0.41.1, pass showLineNumbers = true instead)
 SyntaxHighlightedCode(
-    code            = snippet,
-    language        = "kotlin",
+    code     = snippet,
+    language = "kotlin",
     style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
 )
 ```
