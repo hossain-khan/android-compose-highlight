@@ -461,7 +461,7 @@ public class HighlightEngine(
     }
 
     /**
-     * Returns the version string of the bundled Highlight.js library (e.g. `"11.12.0"`).
+     * Returns the version string of the bundled Highlight.js library (e.g. `"11.13.0"`).
      *
      * The result is fetched from the JS engine on the first call and cached - subsequent calls
      * return the cached value immediately without a WebView round-trip.

@@ -393,7 +393,7 @@ class SyntaxHighlightedCodeRobolectricTest {
     }
 
     @Test
-    fun `renders line numbers when showLineNumbers is true`() {
+    fun `renders line numbers when lineNumbers style is provided`() {
         val theme = HighlightTheme.fromCss("", "test-empty-theme")
         composeTestRule.setContent {
             HighlightThemeProvider {
