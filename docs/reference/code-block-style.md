@@ -36,6 +36,15 @@ val myStyle = CodeBlockStyle(
 SyntaxHighlightedCode(code = snippet, language = "bash", style = myStyle)
 ```
 
+## Line numbers
+
+Set `lineNumbers` to `LineNumberStyle.Default` (or a custom `LineNumberStyle(width = ..., color = ...)`) to show
+the line-number gutter. Leaving `lineNumbers` as `null` (the default) hides the gutter. This replaces the removed
+`showLineNumbers`, `lineNumberWidth`, and `lineNumberColor` APIs from versions prior to `0.42.0`.
+
+See the [Line Numbers guide](../guides/line-numbers.md) for windowing (`LineConfig`), diff highlights
+(`LineDecoration`), and custom `gutterContent` slots.
+
 ## Typography customization
 
 ```kotlin

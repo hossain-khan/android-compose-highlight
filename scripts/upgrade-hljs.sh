@@ -75,8 +75,9 @@ echo "Step 4: Updating version references..."
 THEME_COUNT=$(find "$REPO_ROOT/sample/src/main/assets/themes" -name '*.min.css' | wc -l | tr -d ' ')
 ROOT_THEME_COUNT=$(find "$REPO_ROOT/sample/src/main/assets/themes" -maxdepth 1 -name '*.min.css' | wc -l | tr -d ' ')
 
-# Update HighlightEngine.kt KDoc example
-sedi "s/(e\.g\. \"$CURRENT_VERSION\")/(e.g. \"$NEW_VERSION\")/" "$REPO_ROOT/compose-highlight/src/main/kotlin/dev/hossain/highlight/engine/HighlightEngine.kt"
+# Update HighlightEngine.kt KDoc example (handles optional backticks around version string)
+sedi "s/e\.g\. \`\"$CURRENT_VERSION\"\`/e.g. \`\"$NEW_VERSION\"\`/g" "$REPO_ROOT/compose-highlight/src/main/kotlin/dev/hossain/highlight/engine/HighlightEngine.kt"
+sedi "s/e\.g\. \"$CURRENT_VERSION\"/e.g. \"$NEW_VERSION\"/g" "$REPO_ROOT/compose-highlight/src/main/kotlin/dev/hossain/highlight/engine/HighlightEngine.kt"
 
 # Update HighlightEngineRobolectricTest.kt and HighlightEngineTest.kt
 sedi "s/\"$CURRENT_VERSION\"/\"$NEW_VERSION\"/g" "$REPO_ROOT/compose-highlight/src/test/kotlin/dev/hossain/highlight/engine/HighlightEngineRobolectricTest.kt"
