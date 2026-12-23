@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Bounded WebView bridge initialization and propagated page-load failures** - Added main-frame `onReceivedError`,
+  `onReceivedHttpError`, and `onReceivedSslError` callbacks in `WebViewManager` to fail pending waiters with
+  `HighlightException.WebViewInitFailed` and allow clean retry (#486). Extracted `HighlightEngine.withReadyWebView`
+  so `initialize()` and `getReadyWebView()` run inside `withTimeout` and reset a hung WebView on timeout instead
+  of deadlocking the engine mutex.
+
 ## [0.42.0] - 2026-12-23
 
 ### Added
