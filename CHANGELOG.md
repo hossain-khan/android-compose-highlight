@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-23
+
 ### Added
 
 - **Line config, diff background decorations, and custom gutter slot** - Added `LineConfig`, `LineDecoration`
