@@ -76,9 +76,42 @@ SyntaxHighlightedCode(
 )
 ```
 
+## `LineDecoration` presets and custom colors
+
+Preset `LineDecoration` values apply subtle, theme-aware background tints only (no gutter icons or symbols are added unless you provide `gutterContent`):
+
+| Preset | Purpose |
+| :--- | :--- |
+| `LineDecoration.Highlight` | General emphasis or tutorial focus (black/white subtle tint) |
+| `LineDecoration.Added` | Diff additions (subtle green tint) |
+| `LineDecoration.Removed` | Diff deletions (subtle red tint) |
+| `LineDecoration.Warning` | Warning lines (subtle amber tint) |
+| `LineDecoration.Error` | Error lines (stronger red tint) |
+
+Because `LineDecoration` is an `@Immutable data class`, you can define custom light/dark color pairs (`darkBackgroundColor` defaults to `backgroundColor` if omitted):
+
+```kotlin
+val focusTint = LineDecoration(
+    backgroundColor     = Color(0x221F6FEB),
+    darkBackgroundColor = Color(0x3358A6FF),
+)
+
+SyntaxHighlightedCode(
+    code       = source,
+    language   = "kotlin",
+    style      = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+    lineConfig = LineConfig.highlighted(
+        lines      = setOf(4, 5),
+        decoration = focusTint,
+    ),
+)
+```
+
+Full API details are in Dokka under `LineNumberStyle`, `LineConfig`, `LineDecoration`, and `GutterLineInfo`.
+
 ## Custom gutter slot (`gutterContent`)
 
-Preset `LineDecoration` values (`Highlight`, `Added`, `Removed`, `Warning`, `Error`) apply background tints only. To display custom diff symbols (`+`/`-`), diagnostic dots, icons, or custom line-number formatting (such as zero-padding), provide a `gutterContent` slot. Each slot receives a `GutterLineInfo` and is vertically aligned with the matching code line.
+To display custom diff symbols (`+`/`-`), diagnostic markers, icons, or custom line-number formatting (such as zero-padding), provide a `gutterContent` slot. Each slot receives a `GutterLineInfo` and is aligned by `FirstBaseline` with the matching code line.
 
 ```kotlin
 SyntaxHighlightedCode(

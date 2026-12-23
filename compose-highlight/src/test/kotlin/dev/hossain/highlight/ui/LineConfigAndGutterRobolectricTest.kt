@@ -284,4 +284,114 @@ class LineConfigAndGutterRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("val x = 1", useUnmergedTree = true).assertIsDisplayed()
     }
+
+    @OptIn(ExperimentalHighlightApi::class)
+    @Test
+    fun `streaming code handles out-of-range window becoming populated and copies displayed window`() {
+        var streamedCode by mutableStateOf("l1\nl2")
+        var copiedText: String? = null
+
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                StreamingSyntaxHighlightedCode(
+                    code = streamedCode,
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig = LineConfig(lineRange = 3..4),
+                    onCopyClick = { copiedText = it },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        // Before line 3 arrives, no phantom gutter row should appear.
+        composeTestRule.onNodeWithText("3", useUnmergedTree = true).assertDoesNotExist()
+
+        composeTestRule.runOnIdle {
+            streamedCode = "l1\nl2\nl3\nl4\nl5"
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("3\n4", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("l3\nl4", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.onNodeWithContentDescription("Copy code").performClick()
+        assertThat(copiedText).isEqualTo("l3\nl4")
+    }
+
+    @OptIn(ExperimentalHighlightApi::class)
+    @Test
+    fun `streaming code supports custom gutter with line appends and decorations`() {
+        var streamedCode by mutableStateOf("a\nb")
+        val seenInfos = mutableListOf<GutterLineInfo>()
+
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                StreamingSyntaxHighlightedCode(
+                    code = streamedCode,
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    lineConfig =
+                        LineConfig(
+                            startLine = 10,
+                            decorations = mapOf(12 to LineDecoration.Added),
+                        ),
+                    gutterContent = { info ->
+                        seenInfos.add(info)
+                        val prefix = if (info.decoration == LineDecoration.Added) "+" else " "
+                        Text("$prefix${info.lineNumber}")
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(" 10", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText(" 11", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.runOnIdle {
+            streamedCode = "a\nb\nc"
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("+12", useUnmergedTree = true).assertIsDisplayed()
+        assertThat(seenInfos.first { it.lineNumber == 12 }.decoration).isEqualTo(LineDecoration.Added)
+    }
+
+    @OptIn(ExperimentalHighlightApi::class)
+    @Test
+    fun `streaming code supports intrinsic measurement without crashing`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    StreamingSyntaxHighlightedCode(
+                        code = "val a = 1\nval b = 2",
+                        language = "kotlin",
+                        theme = emptyTheme,
+                        style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                        lineConfig = LineConfig(decorations = mapOf(2 to LineDecoration.Removed)),
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("1\n2", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `windowed CRLF copy excludes trailing carriage return`() {
+        var copiedText: String? = null
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "one\r\ntwo\r\nthree",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig = LineConfig(lineRange = 1..1),
+                    onCopyClick = { copiedText = it },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription("Copy code").performClick()
+        assertThat(copiedText).isEqualTo("one")
+    }
 }
