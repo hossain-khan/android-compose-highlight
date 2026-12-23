@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +22,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -184,16 +188,18 @@ internal fun CodeLineBlock(
         } else {
             Row(modifier = Modifier.padding(start = startPadding, end = endPadding)) {
                 if (gutterContent != null) {
-                    PixelAlignedGutter(
-                        lineCount = lineCount,
-                        lineStartOffsets = lineStartOffsets,
-                        startLine = lineConfig.startLine,
-                        decorations = lineConfig.decorations,
-                        textLayoutResult = if (placeholder == null) textLayoutResult else null,
-                        fallbackLineHeightDp = fallbackLineHeightDp,
-                        minWidth = lineNumbersStyle?.width ?: SyntaxHighlightedCodeDefaults.lineNumberWidth,
-                        gutterContent = gutterContent,
-                    )
+                    CompositionLocalProvider(LocalTextStyle provides lineNumTextStyle) {
+                        PixelAlignedGutter(
+                            lineCount = lineCount,
+                            lineStartOffsets = lineStartOffsets,
+                            startLine = lineConfig.startLine,
+                            decorations = lineConfig.decorations,
+                            textLayoutResult = if (placeholder == null) textLayoutResult else null,
+                            fallbackLineHeightDp = fallbackLineHeightDp,
+                            minWidth = lineNumbersStyle?.width ?: SyntaxHighlightedCodeDefaults.lineNumberWidth,
+                            gutterContent = gutterContent,
+                        )
+                    }
                     Spacer(modifier = Modifier.width(SyntaxHighlightedCodeDefaults.lineNumberGutterSpacing))
                 } else if (lineNumbersStyle != null) {
                     DefaultLineNumberGutter(
@@ -327,6 +333,7 @@ private fun PixelAlignedGutter(
 
         val lineTops = IntArray(measurables.size)
         val lineHeights = IntArray(measurables.size)
+        val lineBaselines = IntArray(measurables.size) { Int.MIN_VALUE }
 
         for (i in measurables.indices) {
             if (layoutResult != null && maxVisualLine >= 0 && i < lineStartOffsets.size) {
@@ -343,6 +350,7 @@ private fun PixelAlignedGutter(
                 val bottom = layoutResult.getLineBottom(lastVisual).roundToInt()
                 lineTops[i] = top
                 lineHeights[i] = (bottom - top).coerceAtLeast(0)
+                lineBaselines[i] = layoutResult.getLineBaseline(firstVisual).roundToInt()
             } else {
                 lineTops[i] = i * fallbackHeightPx
                 lineHeights[i] = fallbackHeightPx
@@ -374,7 +382,15 @@ private fun PixelAlignedGutter(
         layout(width = maxChildWidth, height = totalHeight) {
             placeables.forEachIndexed { i, placeable ->
                 val x = (maxChildWidth - placeable.width).coerceAtLeast(0)
-                placeable.placeRelative(x = x, y = lineTops[i])
+                val childBaseline = placeable[FirstBaseline]
+                val targetBaseline = lineBaselines[i]
+                val y =
+                    if (targetBaseline != Int.MIN_VALUE && childBaseline != AlignmentLine.Unspecified) {
+                        targetBaseline - childBaseline
+                    } else {
+                        lineTops[i]
+                    }
+                placeable.placeRelative(x = x, y = y)
             }
         }
     }

@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -219,7 +221,7 @@ internal fun LineConfigAndDiffSection(
                         text = info.lineNumber.toString(),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                        color = LocalContentColor.current.copy(alpha = 0.45f),
                     )
                     Text(
                         text = symbol,
@@ -269,13 +271,13 @@ internal fun LineConfigAndDiffSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Box(modifier = Modifier.size(12.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.widthIn(min = 12.dp), contentAlignment = Alignment.Center) {
                         if (markerColor != null) {
                             Text(
                                 text = markerSymbol,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = markerColor,
                             )
                         }
@@ -284,8 +286,7 @@ internal fun LineConfigAndDiffSection(
                         text = info.lineNumber.toString().padStart(2, '0'),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
-                        color =
-                            markerColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                        color = markerColor ?: LocalContentColor.current.copy(alpha = 0.45f),
                     )
                 }
             },
