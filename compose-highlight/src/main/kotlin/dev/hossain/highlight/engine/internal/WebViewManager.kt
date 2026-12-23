@@ -109,6 +109,12 @@ internal class WebViewManager(
     private val context: Context,
 ) {
     private companion object {
+        /**
+         * Serves local assets over `https://` via `WebViewAssetLoader` - required for
+         * Same-Origin Policy compliance so that `highlight.min.js` can execute.
+         *
+         * @see <a href="https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader">WebViewAssetLoader</a>
+         */
         const val BRIDGE_URL = "https://appassets.androidplatform.net/assets/compose-highlight/bridge.html"
     }
 
@@ -361,9 +367,6 @@ internal class WebViewManager(
             }
 
             try {
-                // Serves local assets over https:// via WebViewAssetLoader - required for
-                // Same-Origin Policy compliance so that highlight.min.js can execute.
-                // https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader
                 view.loadUrl(BRIDGE_URL)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
