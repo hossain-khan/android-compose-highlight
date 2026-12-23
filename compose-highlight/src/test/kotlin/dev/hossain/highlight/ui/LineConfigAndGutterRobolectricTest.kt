@@ -1,0 +1,141 @@
+package dev.hossain.highlight.ui
+
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import dev.hossain.highlight.engine.HighlightTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * Robolectric Compose UI tests for [LineNumberStyle], [LineConfig], [LineDecoration],
+ * and the `gutterContent` slot on [SyntaxHighlightedCode].
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [30])
+class LineConfigAndGutterRobolectricTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val emptyTheme = HighlightTheme.fromCss("", "test-empty-theme")
+
+    @Test
+    fun `startLine offsets default line numbers`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "val a = 1\nval b = 2\nval c = 3",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig = LineConfig(startLine = 42),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("42\n43\n44", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `lineRange crops displayed code and copies displayed window`() {
+        var copiedText: String? = null
+        val fullCode = "line1\nline2\nline3\nline4\nline5"
+
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = fullCode,
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig = LineConfig(lineRange = 2..4),
+                    onCopyClick = { copiedText = it },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("2\n3\n4", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("line2\nline3\nline4", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.onNodeWithContentDescription("Copy code").performClick()
+        assertThat(copiedText).isEqualTo("line2\nline3\nline4")
+    }
+
+    @Test
+    fun `gutterContent renders even when lineNumbers is null and receives GutterLineInfo`() {
+        val seenInfos = mutableListOf<GutterLineInfo>()
+        val config =
+            LineConfig(
+                startLine = 10,
+                decorations =
+                    mapOf(
+                        11 to LineDecoration.Added,
+                        12 to LineDecoration.Removed,
+                    ),
+            )
+
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "alpha\nbeta\ngamma",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle.Default, // lineNumbers is null
+                    lineConfig = config,
+                    gutterContent = { info ->
+                        seenInfos.add(info)
+                        val prefix =
+                            when (info.decoration) {
+                                LineDecoration.Added -> "+"
+                                LineDecoration.Removed -> "-"
+                                else -> " "
+                            }
+                        Text("$prefix${info.lineNumber}")
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText(" 10", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("+11", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("-12", useUnmergedTree = true).assertIsDisplayed()
+
+        assertThat(seenInfos.map { it.lineNumber }).containsAtLeast(10, 11, 12)
+        assertThat(seenInfos.first { it.lineNumber == 10 }.totalLines).isEqualTo(3)
+        assertThat(seenInfos.first { it.lineNumber == 11 }.decoration).isEqualTo(LineDecoration.Added)
+        assertThat(seenInfos.first { it.lineNumber == 12 }.decoration).isEqualTo(LineDecoration.Removed)
+    }
+
+    @Test
+    fun `diff background decorations render without crashing on out-of-range keys`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "val x = 1\nval y = 2",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                    lineConfig =
+                        LineConfig(
+                            startLine = 1,
+                            decorations =
+                                mapOf(
+                                    1 to LineDecoration.Added,
+                                    99 to LineDecoration.Removed,
+                                ),
+                        ),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("val x = 1\nval y = 2", useUnmergedTree = true).assertIsDisplayed()
+    }
+}

@@ -47,6 +47,7 @@ import dev.hossain.highlight.sample.perf.PerfActivity
 import dev.hossain.highlight.sample.sections.AdvancedSection
 import dev.hossain.highlight.sample.sections.LanguageCatalogSection
 import dev.hossain.highlight.sample.sections.LargeFileSection
+import dev.hossain.highlight.sample.sections.LineConfigAndDiffSection
 import dev.hossain.highlight.sample.sections.LiveEditorSection
 import dev.hossain.highlight.sample.sections.ReadmeQuickStartSection
 import dev.hossain.highlight.sample.sections.SectionHeader
@@ -54,7 +55,9 @@ import dev.hossain.highlight.sample.sections.StreamingSection
 import dev.hossain.highlight.sample.sections.StylingSection
 import dev.hossain.highlight.sample.sections.ThemeCreationSection
 import dev.hossain.highlight.sample.sections.ThemeGallerySection
+import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.HighlightThemeProvider
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import kotlinx.coroutines.launch
@@ -230,7 +233,12 @@ internal fun SampleScreen(viewModel: SampleViewModel = viewModel()) {
                                         code = sample.code,
                                         language = sample.language,
                                         modifier = Modifier.fillMaxWidth(),
-                                        showLineNumbers = sample.language == "python",
+                                        style =
+                                            if (sample.language == "python") {
+                                                CodeBlockStyle(lineNumbers = LineNumberStyle.Default)
+                                            } else {
+                                                CodeBlockStyle.Default
+                                            },
                                         onCopyClick = onCopyClick,
                                         actions = { onCopy ->
                                             SyntaxHighlightedCodeDefaults.CopyButton(
@@ -250,6 +258,12 @@ internal fun SampleScreen(viewModel: SampleViewModel = viewModel()) {
                                     onDismissSheet = { showStylingSheet = false },
                                     onActionMessage = onActionMessage,
                                 )
+                            }
+                        }
+
+                        DemoTab.LinesAndDiff -> {
+                            item {
+                                LineConfigAndDiffSection(onCopyClick = onCopyClick)
                             }
                         }
 

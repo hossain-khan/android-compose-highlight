@@ -5,17 +5,10 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,28 +17,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.internal.CodeBlockHeader
+import dev.hossain.highlight.ui.internal.CodeLineBlock
 import dev.hossain.highlight.ui.internal.DefaultActionsSentinel
 import dev.hossain.highlight.ui.internal.DefaultHeaderSentinel
 import dev.hossain.highlight.ui.internal.DefaultLanguageLabelSentinel
+import dev.hossain.highlight.ui.internal.sliceAnnotatedString
+import dev.hossain.highlight.ui.internal.sliceText
 import kotlinx.coroutines.launch
-
-private val LineNumberGutterSpacing = 8.dp
 
 /**
  * Displays streaming, syntax-highlighted code in a styled block tailored for real-time token generation
@@ -70,9 +60,9 @@ private val LineNumberGutterSpacing = 8.dp
  *     darkHighlightTheme  = rememberAtomOneDarkTheme(),
  * ) {
  *     StreamingSyntaxHighlightedCode(
- *         code            = streamingLlmResponse,
- *         language        = "kotlin",
- *         showLineNumbers = true,
+ *         code     = streamingLlmResponse,
+ *         language = "kotlin",
+ *         style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
  *     )
  * }
  * ```
@@ -82,8 +72,12 @@ private val LineNumberGutterSpacing = 8.dp
  * @param modifier Modifier for the outer container. Applies `testTag("streaming-syntax-highlighted-code")`
  *   to the outer surface.
  * @param theme The theme to use. Defaults to [LocalHighlightTheme].
- * @param style Visual style configuration - shape, padding, line numbers, typography, etc.
- * @param showLineNumbers Whether to show a line-number gutter on the left.
+ * @param style Visual style configuration - shape, padding, line-number gutter ([CodeBlockStyle.lineNumbers]),
+ *   typography, etc.
+ * @param lineConfig Optional line range windowing, starting line number offset, and per-line
+ *   background decorations. Highlighting runs on the full [code] before slicing so multi-line
+ *   constructs stay accurately colored as tokens arrive. When [LineConfig.lineRange] is set,
+ *   the copy action copies the displayed window text.
  * @param debounceMs Delay in milliseconds to debounce highlight engine calls after token arrival.
  *   Defaults to [StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS] (200 ms).
  * @param triggerOnNewline Whether to trigger a background highlight run when a new newline (`\n`)
@@ -92,18 +86,24 @@ private val LineNumberGutterSpacing = 8.dp
  *   highlight runs to avoid engine overload. Defaults to
  *   [StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS] (150 ms).
  * @param scrollState Hoisted scroll state for horizontal scrolling.
+ * @param gutterContent Optional composable slot replacing the default line-number gutter for each
+ *   displayed line. Each slot receives [GutterLineInfo] and is vertically aligned with the
+ *   corresponding line in the code body. When non-null, the gutter is shown regardless of
+ *   [CodeBlockStyle.lineNumbers].
  * @param languageLabel Optional composable for the language badge in the header. `null` hides it.
  *   Ignored when [header] is customized.
  * @param actions Optional composable slot for trailing header actions (copy, edit, share, etc.).
  *   `null` hides all trailing actions. Runs with a [RowScope] receiver and receives an `onCopy`
- *   action pre-wired to copy [code] to the system clipboard (or call [onCopyClick] if provided).
+ *   action pre-wired to copy the displayed code (windowed by [LineConfig.lineRange] if set) to the
+ *   system clipboard (or call [onCopyClick] if provided).
  *   The default renders [SyntaxHighlightedCodeDefaults.CopyButton].
  *   Ignored when [header] is customized.
  * @param header Optional coarse-grained slot that replaces the entire header row. `null` renders
- *   no header chrome at all. Receives an `onCopy` action pre-wired to copy [code] to the system
- *   clipboard (or call [onCopyClick] if provided). When customized, [languageLabel] and
+ *   no header chrome at all. Receives an `onCopy` action pre-wired to copy the displayed code to
+ *   the system clipboard (or call [onCopyClick] if provided). When customized, [languageLabel] and
  *   [actions] are ignored. The default delegates to [SyntaxHighlightedCodeDefaults.Header].
- * @param onCopyClick Optional custom copy callback. When `null`, copies to the system clipboard.
+ * @param onCopyClick Optional custom copy callback receiving the displayed code (windowed by
+ *   [LineConfig.lineRange] if set). When `null`, copies to the system clipboard.
  * @param onHighlightComplete Optional callback invoked with [HighlightResult] when highlighting succeeds.
  * @param onError Optional callback invoked with [HighlightException] when highlighting fails.
  */
@@ -115,11 +115,12 @@ public fun StreamingSyntaxHighlightedCode(
     modifier: Modifier = Modifier,
     theme: HighlightTheme = LocalHighlightTheme.current,
     style: CodeBlockStyle = CodeBlockStyle.Default,
-    showLineNumbers: Boolean = false,
+    lineConfig: LineConfig = LineConfig.Default,
     debounceMs: Long = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
     triggerOnNewline: Boolean = true,
     minThrottleMs: Long = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS,
     scrollState: ScrollState = rememberScrollState(),
+    gutterContent: (@Composable (GutterLineInfo) -> Unit)? = null,
     languageLabel: (@Composable () -> Unit)? =
         if (language.isNotBlank()) DefaultLanguageLabelSentinel else null,
     actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = DefaultActionsSentinel,
@@ -141,12 +142,19 @@ public fun StreamingSyntaxHighlightedCode(
         }
     val lineNumberColor =
         remember(theme, style, isThemeResolved) {
-            style.lineNumberColor.takeIf { it != Color.Unspecified }
+            style.lineNumbers?.color?.takeIf { it != Color.Unspecified }
                 ?: (theme.safeDefaultTextColor()?.takeIf { it != Color.Unspecified } ?: style.fallbackTextColor).copy(alpha = 0.4f)
         }
+    val isDarkTheme = remember(backgroundColor) { backgroundColor.luminance() < 0.5f }
 
     val themedCodeStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = textColor) }
     val themedLineNumStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = lineNumberColor) }
+
+    val lineRange = lineConfig.lineRange
+    val displayedRawCode =
+        remember(code, lineRange) {
+            if (lineRange != null) sliceText(code, lineRange) else code
+        }
 
     if (LocalInspectionMode.current) {
         Surface(
@@ -155,10 +163,15 @@ public fun StreamingSyntaxHighlightedCode(
             color = backgroundColor,
             contentColor = textColor,
         ) {
-            Text(
-                text = code,
-                modifier = Modifier.padding(style.padding),
-                style = themedCodeStyle,
+            CodeLineBlock(
+                displayAnnotated = null,
+                displayRaw = displayedRawCode,
+                codeTextStyle = themedCodeStyle,
+                lineNumTextStyle = themedLineNumStyle,
+                isDarkTheme = isDarkTheme,
+                style = style,
+                lineConfig = lineConfig,
+                gutterContent = gutterContent,
             )
         }
         return
@@ -175,19 +188,23 @@ public fun StreamingSyntaxHighlightedCode(
             onHighlightComplete = onHighlightComplete,
             onError = onError,
         )
+    val displayedAnnotated =
+        remember(highlightedCode, lineRange) {
+            if (lineRange != null) sliceAnnotatedString(highlightedCode, lineRange) else highlightedCode
+        }
 
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val onCopyAction: () -> Unit =
-        remember(code, onCopyClick, clipboard, scope) {
+        remember(displayedRawCode, onCopyClick, clipboard, scope) {
             {
                 val handler = onCopyClick
                 if (handler != null) {
-                    handler(code)
+                    handler(displayedRawCode)
                 } else {
                     scope.launch {
                         clipboard.setClipEntry(
-                            ClipEntry(ClipData.newPlainText("code", code)),
+                            ClipEntry(ClipData.newPlainText("code", displayedRawCode)),
                         )
                     }
                 }
@@ -226,52 +243,19 @@ public fun StreamingSyntaxHighlightedCode(
 
             Box(modifier = Modifier.horizontalScroll(scrollState)) {
                 SelectionContainer {
-                    if (showLineNumbers) {
-                        LineNumberedStreamingCode(
-                            code = code,
-                            highlighted = highlightedCode,
-                            codeTextStyle = themedCodeStyle,
-                            lineNumTextStyle = themedLineNumStyle,
-                            style = style,
-                        )
-                    } else {
-                        Text(
-                            text = highlightedCode,
-                            modifier = Modifier.padding(style.padding),
-                            style = themedCodeStyle,
-                        )
-                    }
+                    CodeLineBlock(
+                        displayAnnotated = displayedAnnotated,
+                        displayRaw = displayedRawCode,
+                        codeTextStyle = themedCodeStyle,
+                        lineNumTextStyle = themedLineNumStyle,
+                        isDarkTheme = isDarkTheme,
+                        style = style,
+                        lineConfig = lineConfig,
+                        gutterContent = gutterContent,
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun LineNumberedStreamingCode(
-    code: String,
-    highlighted: AnnotatedString,
-    codeTextStyle: TextStyle,
-    lineNumTextStyle: TextStyle,
-    style: CodeBlockStyle,
-    modifier: Modifier = Modifier,
-) {
-    val lineCount = remember(highlighted.text, code) { highlighted.text.lines().size }
-    val lineNumbers = remember(lineCount) { (1..lineCount).joinToString("\n") }
-
-    Row(modifier = modifier.padding(style.padding)) {
-        Text(
-            text = lineNumbers,
-            style = lineNumTextStyle,
-            modifier = Modifier.widthIn(min = style.lineNumberWidth),
-            textAlign = TextAlign.End,
-            softWrap = false,
-        )
-        Spacer(modifier = Modifier.width(LineNumberGutterSpacing))
-        Text(
-            text = highlighted,
-            style = codeTextStyle,
-        )
     }
 }
 

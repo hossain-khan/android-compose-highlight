@@ -53,6 +53,7 @@ import dev.hossain.highlight.sample.KOTLIN_SNIPPET
 import dev.hossain.highlight.sample.PYTHON_SNIPPET
 import dev.hossain.highlight.sample.R
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 
@@ -120,6 +121,7 @@ internal fun StylingSection(
             contentPadding,
             headerPadding,
             lineNumberWidth,
+            showLineNumbers,
             copyButtonSize,
             fontSize,
             lineHeight,
@@ -129,7 +131,7 @@ internal fun StylingSection(
                 shape = RoundedCornerShape(cornerRadius.dp),
                 padding = PaddingValues(contentPadding.dp),
                 headerPadding = PaddingValues(horizontal = contentPadding.dp, vertical = headerPadding.dp),
-                lineNumberWidth = lineNumberWidth.dp,
+                lineNumbers = if (showLineNumbers) LineNumberStyle(width = lineNumberWidth.dp) else null,
                 copyButtonSize = copyButtonSize.dp,
                 textStyle =
                     TextStyle(
@@ -153,7 +155,6 @@ internal fun StylingSection(
             language = "kotlin",
             modifier = Modifier.fillMaxWidth(),
             style = style,
-            showLineNumbers = showLineNumbers,
             languageLabel =
                 if (!showLanguageLabel) {
                     null
@@ -227,7 +228,7 @@ internal fun StylingSection(
             code = KOTLIN_SNIPPET,
             language = "kotlin",
             modifier = Modifier.fillMaxWidth(),
-            showLineNumbers = true,
+            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             header = { onCopy ->
                 Row(
                     modifier =
@@ -275,7 +276,7 @@ internal fun StylingSection(
             code = currentFile.second.second,
             language = currentFile.second.first,
             modifier = Modifier.fillMaxWidth(),
-            showLineNumbers = true,
+            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             header = { onCopy ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -346,9 +347,9 @@ internal fun StylingSection(
             code = FIRA_CODE_SNIPPET,
             language = "kotlin",
             modifier = Modifier.fillMaxWidth(),
-            showLineNumbers = true,
             style =
                 CodeBlockStyle(
+                    lineNumbers = LineNumberStyle.Default,
                     textStyle =
                         SyntaxHighlightedCodeDefaults.codeTextStyle.copy(
                             fontFamily = FiraCodeFont,

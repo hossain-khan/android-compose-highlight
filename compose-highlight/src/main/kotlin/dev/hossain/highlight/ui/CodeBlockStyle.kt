@@ -28,11 +28,11 @@ import dev.hossain.highlight.engine.HighlightTheme
  *
  * ```kotlin
  * val myStyle = CodeBlockStyle(
- *     shape           = RoundedCornerShape(4.dp),
- *     padding         = PaddingValues(8.dp),
- *     headerPadding   = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
- *     lineNumberWidth = 40.dp,
- *     copyButtonSize  = 24.dp,
+ *     shape          = RoundedCornerShape(4.dp),
+ *     padding        = PaddingValues(8.dp),
+ *     headerPadding  = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+ *     lineNumbers    = LineNumberStyle(width = 40.dp, color = Color.Gray),
+ *     copyButtonSize = 24.dp,
  * )
  * SyntaxHighlightedCode(code = snippet, language = "bash", style = myStyle)
  * ```
@@ -51,8 +51,10 @@ import dev.hossain.highlight.engine.HighlightTheme
  * )
  * ```
  *
- * The [lineNumberColor] defaults to `Color.Unspecified`, which derives the color from the
- * active theme at 40% opacity. Override it to use a fixed color.
+ * Enable line numbers by setting [lineNumbers] to [LineNumberStyle.Default] (or a custom
+ * [LineNumberStyle]). Leave it `null` (the default) to hide the gutter.
+ * [LineNumberStyle.color] defaults to `Color.Unspecified`, which derives the color from the
+ * active theme at 40% opacity.
  *
  * For custom styles constructed inline in a composable, wrap them in `remember` to avoid
  * unnecessary recompositions:
@@ -69,19 +71,12 @@ public data class CodeBlockStyle(
     /** Padding for the header row (language label + copy button). */
     public val headerPadding: PaddingValues = SyntaxHighlightedCodeDefaults.headerPadding,
     /**
-     * Color of the line number gutter text.
+     * Configuration for the line-number gutter.
      *
-     * Defaults to [Color.Unspecified], which derives the color from the active theme at 40% opacity.
-     * Override to use a fixed color.
+     * Defaults to `null` (gutter hidden). Pass [LineNumberStyle.Default] or a custom
+     * [LineNumberStyle] to display line numbers alongside the code block.
      */
-    public val lineNumberColor: Color = Color.Unspecified,
-    /**
-     * Minimum width reserved for the line number gutter.
-     *
-     * The gutter automatically expands beyond this value for code blocks with 1,000+ lines
-     * or larger typography to fit multi-digit line numbers without wrapping.
-     */
-    public val lineNumberWidth: Dp = SyntaxHighlightedCodeDefaults.lineNumberWidth,
+    public val lineNumbers: LineNumberStyle? = null,
     /** Size (width and height) of the copy-to-clipboard button icon. */
     public val copyButtonSize: Dp = SyntaxHighlightedCodeDefaults.copyButtonSize,
     /**

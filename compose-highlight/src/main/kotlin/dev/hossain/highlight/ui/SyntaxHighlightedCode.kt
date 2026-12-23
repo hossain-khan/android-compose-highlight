@@ -9,18 +9,11 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,28 +23,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.internal.CodeBlockHeader
+import dev.hossain.highlight.ui.internal.CodeLineBlock
 import dev.hossain.highlight.ui.internal.DefaultActionsSentinel
 import dev.hossain.highlight.ui.internal.DefaultHeaderSentinel
 import dev.hossain.highlight.ui.internal.DefaultLanguageLabelSentinel
+import dev.hossain.highlight.ui.internal.sliceAnnotatedString
+import dev.hossain.highlight.ui.internal.sliceText
 import kotlinx.coroutines.launch
-
-private val LineNumberGutterSpacing = 8.dp
 
 /**
  * Displays syntax-highlighted code in a styled block.
@@ -71,11 +61,42 @@ private val LineNumberGutterSpacing = 8.dp
  *     darkHighlightTheme  = rememberAtomOneDarkTheme(),
  * ) {
  *     SyntaxHighlightedCode(
- *         code            = """fun greet(name: String) = "Hello, ${'$'}name!"""",
- *         language        = "kotlin",
- *         showLineNumbers = true,
+ *         code     = """fun greet(name: String) = "Hello, ${'$'}name!"""",
+ *         language = "kotlin",
+ *         style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
  *     )
  * }
+ * ```
+ *
+ * ## Usage - line range windowing and diff background highlights
+ *
+ * ```kotlin
+ * SyntaxHighlightedCode(
+ *     code       = source,
+ *     language   = "kotlin",
+ *     style      = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+ *     lineConfig = LineConfig(
+ *         lineRange = 10..24,
+ *         decorations = mapOf(
+ *             12 to LineDecoration.Removed,
+ *             13 to LineDecoration.Added,
+ *         ),
+ *     ),
+ * )
+ * ```
+ *
+ * ## Usage - custom gutter slot (diff markers, breakpoints, formatting)
+ *
+ * ```kotlin
+ * SyntaxHighlightedCode(
+ *     code          = snippet,
+ *     language      = "kotlin",
+ *     lineConfig    = LineConfig(startLine = 10, decorations = mapOf(12 to LineDecoration.Added)),
+ *     gutterContent = { info ->
+ *         val marker = if (info.decoration == LineDecoration.Added) "+" else " "
+ *         Text("$marker ${info.lineNumber}", style = lineNumStyle)
+ *     },
+ * )
  * ```
  *
  * ## Usage - with an explicit theme
@@ -154,11 +175,18 @@ private val LineNumberGutterSpacing = 8.dp
  *   `testTag("syntax-highlighted-code")` on the outer surface to support UI testing.
  * @param theme The theme to use. Defaults to [LocalHighlightTheme]. Throws if no
  *   [HighlightThemeProvider] is present and no explicit theme is passed.
- * @param style Visual style configuration - shape, padding, line-number column, font, etc.
- *   Use [CodeBlockStyle.textStyle] to override typography (font family, size, line height).
+ * @param style Visual style configuration - shape, padding, line-number gutter ([CodeBlockStyle.lineNumbers]),
+ *   font, etc. Use [CodeBlockStyle.textStyle] to override typography (font family, size, line height).
  *   See [SyntaxHighlightedCodeDefaults] for the default values.
- * @param showLineNumbers Whether to show a line-number gutter on the left.
+ * @param lineConfig Optional line range windowing, starting line number offset, and per-line
+ *   background decorations. Highlighting runs on the full [code] before slicing so multi-line
+ *   constructs stay accurately colored. When [LineConfig.lineRange] is set, the copy action
+ *   copies the displayed window text.
  * @param scrollState Hoisted scroll state for horizontal scrolling. Defaults to `rememberScrollState()`.
+ * @param gutterContent Optional composable slot replacing the default line-number gutter for each
+ *   displayed line. Each slot receives [GutterLineInfo] and is vertically aligned with the
+ *   corresponding line in the code body. When non-null, the gutter is shown regardless of
+ *   [CodeBlockStyle.lineNumbers].
  * @param languageLabel Optional composable content for the language badge in the header.
  *   `null` hides the badge entirely. The default shows [language] in a dimmed style derived from
  *   the active theme. Renders inside a [Surface] whose [LocalContentColor] is the theme foreground
@@ -169,33 +197,20 @@ private val LineNumberGutterSpacing = 8.dp
  * @param actions Optional composable slot for trailing header actions (copy, edit, share, etc.).
  *   `null` hides all trailing actions. The slot runs with a [RowScope] receiver so multiple
  *   actions lay out in a row without building your own [Row], and receives an `onCopy` action
- *   pre-wired to copy [code] to the system clipboard (or call [onCopyClick] if provided).
+ *   pre-wired to copy the displayed code (windowed by [LineConfig.lineRange] if set) to the
+ *   system clipboard (or call [onCopyClick] if provided).
  *   The default renders [SyntaxHighlightedCodeDefaults.CopyButton].
- *   ```kotlin
- *   actions = { onCopy ->
- *       IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
- *       SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
- *   }
- *   ```
  *   Wrap your lambda in `remember` if it captures unstable values.
  *   Ignored when [header] is customized.
  * @param header Optional coarse-grained slot that replaces the entire header row (language badge
  *   and actions). `null` renders no header chrome at all. The slot receives an `onCopy` action
- *   pre-wired to copy [code] to the system clipboard (or call [onCopyClick] if provided).
+ *   pre-wired to copy the displayed code to the system clipboard (or call [onCopyClick] if provided).
  *   When customized, [languageLabel] and [actions] are ignored - the custom header
  *   owns the chrome. The default delegates to [SyntaxHighlightedCodeDefaults.Header], which lays
  *   out [languageLabel] on the left and [actions] on the right.
- *   ```kotlin
- *   header = { onCopy ->
- *       Row(Modifier.fillMaxWidth().background(Color(0xFF2D2D2D))) {
- *           Text("MainActivity.kt", color = Color.White)
- *           Spacer(Modifier.weight(1f))
- *           SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
- *       }
- *   }
- *   ```
  *   Wrap your lambda in `remember` if it captures unstable values.
- * @param onCopyClick Optional custom copy handler. If `null`, copies to the system clipboard.
+ * @param onCopyClick Optional custom copy handler receiving the displayed code (windowed by
+ *   [LineConfig.lineRange] if set). If `null`, copies to the system clipboard.
  *   This callback is your signal that a copy occurred - use it to show your own feedback
  *   (e.g. a `Snackbar`, `Toast`, or animated indicator). The library does not show any
  *   built-in "Copied!" confirmation.
@@ -206,33 +221,11 @@ private val LineNumberGutterSpacing = 8.dp
  * @param onError Optional callback invoked with the [HighlightException] when highlighting fails.
  *   The composable always falls back to plain unstyled text on failure - this callback is purely
  *   observational and does not affect the rendered output.
- *   ```kotlin
- *   SyntaxHighlightedCode(
- *       code = myCode,
- *       language = userInput,
- *       onError = { error ->
- *           Log.w("Highlight", "Failed: ${error.message}")
- *       },
- *   )
- *   ```
  * @param placeholder Optional composable rendered while highlighting is in progress (before the
  *   first highlight result is available). When `null` (default), the raw unstyled code is shown
- *   until highlighting completes - preserving the existing behavior. The [code] string is passed
- *   so the placeholder can optionally render it styled differently (e.g., dimmed or with a shimmer
- *   overlay).
- *   ```kotlin
- *   SyntaxHighlightedCode(
- *       code = myCode,
- *       language = "kotlin",
- *       placeholder = { rawCode ->
- *           Text(
- *               text = rawCode,
- *               color = Color.Gray.copy(alpha = 0.5f),
- *               fontFamily = FontFamily.Monospace,
- *           )
- *       },
- *   )
- *   ```
+ *   until highlighting completes - preserving the existing behavior. The displayed code string
+ *   (windowed by [LineConfig.lineRange] if set) is passed so the placeholder can render it styled
+ *   differently (e.g., dimmed or with a shimmer overlay).
  */
 @Composable
 public fun SyntaxHighlightedCode(
@@ -241,8 +234,9 @@ public fun SyntaxHighlightedCode(
     modifier: Modifier = Modifier,
     theme: HighlightTheme = LocalHighlightTheme.current,
     style: CodeBlockStyle = CodeBlockStyle.Default,
-    showLineNumbers: Boolean = false,
+    lineConfig: LineConfig = LineConfig.Default,
     scrollState: ScrollState = rememberScrollState(),
+    gutterContent: (@Composable (GutterLineInfo) -> Unit)? = null,
     languageLabel: (@Composable () -> Unit)? =
         if (language.isNotBlank()) DefaultLanguageLabelSentinel else null,
     actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = DefaultActionsSentinel,
@@ -268,16 +262,21 @@ public fun SyntaxHighlightedCode(
         }
     val lineNumberColor =
         remember(theme, style, isThemeResolved) {
-            style.lineNumberColor.takeIf { it != Color.Unspecified }
+            style.lineNumbers?.color?.takeIf { it != Color.Unspecified }
                 ?: (theme.safeDefaultTextColor()?.takeIf { it != Color.Unspecified } ?: style.fallbackTextColor).copy(alpha = 0.4f)
         }
+    val isDarkTheme = remember(backgroundColor) { backgroundColor.luminance() < 0.5f }
 
     // Apply the theme's foreground color on top of the caller-supplied text style.
     val themedCodeStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = textColor) }
     val themedLineNumStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = lineNumberColor) }
 
-    // Resolve the effective language label and header actions in the shared internal
-    // CodeBlockHeader, which implements the documented slot precedence rules.
+    val lineRange = lineConfig.lineRange
+    val displayedRawCode =
+        remember(code, lineRange) {
+            if (lineRange != null) sliceText(code, lineRange) else code
+        }
+
     // In Android Studio Preview, WebView cannot be created. Render a themed fallback
     // (using the active theme's background and text colors) so that @Preview composables
     // work without crashing.
@@ -288,10 +287,15 @@ public fun SyntaxHighlightedCode(
             color = backgroundColor,
             contentColor = textColor,
         ) {
-            Text(
-                text = code,
-                modifier = Modifier.padding(style.padding),
-                style = themedCodeStyle,
+            CodeLineBlock(
+                displayAnnotated = null,
+                displayRaw = displayedRawCode,
+                codeTextStyle = themedCodeStyle,
+                lineNumTextStyle = themedLineNumStyle,
+                isDarkTheme = isDarkTheme,
+                style = style,
+                lineConfig = lineConfig,
+                gutterContent = gutterContent,
             )
         }
         return
@@ -313,15 +317,15 @@ public fun SyntaxHighlightedCode(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val onCopyAction: () -> Unit =
-        remember(code, onCopyClick, clipboard, scope) {
+        remember(displayedRawCode, onCopyClick, clipboard, scope) {
             {
                 val handler = onCopyClick
                 if (handler != null) {
-                    handler(code)
+                    handler(displayedRawCode)
                 } else {
                     scope.launch {
                         clipboard.setClipEntry(
-                            ClipEntry(ClipData.newPlainText("code", code)),
+                            ClipEntry(ClipData.newPlainText("code", displayedRawCode)),
                         )
                     }
                 }
@@ -361,18 +365,17 @@ public fun SyntaxHighlightedCode(
                 val shouldShowPlaceholder = highlighted == null && placeholderContent != null && !highlightFailed
                 if (shouldShowPlaceholder) {
                     SelectionContainer {
-                        if (showLineNumbers) {
-                            LineNumberedPlaceholder(
-                                code = code,
-                                lineNumTextStyle = themedLineNumStyle,
-                                style = style,
-                                placeholder = { placeholderContent(code) },
-                            )
-                        } else {
-                            Box(modifier = Modifier.padding(style.padding)) {
-                                placeholderContent(code)
-                            }
-                        }
+                        CodeLineBlock(
+                            displayAnnotated = null,
+                            displayRaw = displayedRawCode,
+                            codeTextStyle = themedCodeStyle,
+                            lineNumTextStyle = themedLineNumStyle,
+                            isDarkTheme = isDarkTheme,
+                            style = style,
+                            lineConfig = lineConfig,
+                            gutterContent = gutterContent,
+                            placeholder = { placeholderContent(displayedRawCode) },
+                        )
                     }
                 } else {
                     AnimatedContent(
@@ -380,91 +383,29 @@ public fun SyntaxHighlightedCode(
                         transitionSpec = { fadeIn() togetherWith fadeOut() },
                         label = "syntax-highlight-fade",
                     ) { animatedHighlighted ->
-                        SelectionContainer {
-                            if (showLineNumbers) {
-                                LineNumberedCode(
-                                    code = code,
-                                    highlighted = animatedHighlighted,
-                                    codeTextStyle = themedCodeStyle,
-                                    lineNumTextStyle = themedLineNumStyle,
-                                    style = style,
-                                )
-                            } else {
-                                Text(
-                                    text = animatedHighlighted ?: AnnotatedString(code),
-                                    modifier = Modifier.padding(style.padding),
-                                    style = themedCodeStyle,
-                                )
+                        val displayedAnnotated =
+                            remember(animatedHighlighted, lineRange) {
+                                if (animatedHighlighted != null && lineRange != null) {
+                                    sliceAnnotatedString(animatedHighlighted, lineRange)
+                                } else {
+                                    animatedHighlighted
+                                }
                             }
+                        SelectionContainer {
+                            CodeLineBlock(
+                                displayAnnotated = displayedAnnotated,
+                                displayRaw = displayedRawCode,
+                                codeTextStyle = themedCodeStyle,
+                                lineNumTextStyle = themedLineNumStyle,
+                                isDarkTheme = isDarkTheme,
+                                style = style,
+                                lineConfig = lineConfig,
+                                gutterContent = gutterContent,
+                            )
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Renders placeholder content using the same line-number gutter structure as [LineNumberedCode]
- * so the loading state keeps identical horizontal layout and avoids gutter shift when highlighting
- * finishes.
- */
-@Composable
-private fun LineNumberedPlaceholder(
-    code: String,
-    lineNumTextStyle: TextStyle,
-    style: CodeBlockStyle,
-    placeholder: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val lineCount = remember(code) { code.lines().size }
-    val lineNumbers = remember(lineCount) { (1..lineCount).joinToString("\n") }
-
-    Row(modifier = modifier.padding(style.padding)) {
-        Text(
-            text = lineNumbers,
-            style = lineNumTextStyle,
-            modifier = Modifier.widthIn(min = style.lineNumberWidth),
-            textAlign = TextAlign.End,
-            softWrap = false,
-        )
-        Spacer(modifier = Modifier.width(LineNumberGutterSpacing))
-        Box {
-            placeholder()
-        }
-    }
-}
-
-@Composable
-private fun LineNumberedCode(
-    code: String,
-    highlighted: AnnotatedString?,
-    codeTextStyle: TextStyle,
-    lineNumTextStyle: TextStyle,
-    style: CodeBlockStyle,
-    modifier: Modifier = Modifier,
-) {
-    // Count lines from the text that will actually be rendered so line numbers always align.
-    // Memoized to avoid recomputing on every recomposition when the rendered text is unchanged.
-    val lineCount = remember(highlighted?.text, code) { (highlighted?.text ?: code).lines().size }
-    val lineNumbers = remember(lineCount) { (1..lineCount).joinToString("\n") }
-
-    Row(modifier = modifier.padding(style.padding)) {
-        // Line number gutter - rendered as a single Text to share the same line-height
-        // behaviour as the code Text, keeping numbers and code visually aligned.
-        Text(
-            text = lineNumbers,
-            style = lineNumTextStyle,
-            modifier = Modifier.widthIn(min = style.lineNumberWidth),
-            textAlign = TextAlign.End,
-            softWrap = false,
-        )
-        Spacer(modifier = Modifier.width(LineNumberGutterSpacing))
-        // Code text
-        if (highlighted != null) {
-            Text(text = highlighted, style = codeTextStyle)
-        } else {
-            Text(text = code, style = codeTextStyle)
         }
     }
 }
@@ -485,7 +426,27 @@ private fun SyntaxHighlightedCodeLineNumbersPreview() {
     SyntaxHighlightedCode(
         code = "fun hello() = println(\"Hello!\")\nval x = 42\nprintln(x)",
         language = "kotlin",
-        showLineNumbers = true,
+        style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+        theme = rememberTomorrowLightTheme(),
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SyntaxHighlightedCodeDiffPreview() {
+    SyntaxHighlightedCode(
+        code = "fun hello() {\n    println(\"Old\")\n    println(\"New\")\n}",
+        language = "kotlin",
+        style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+        lineConfig =
+            LineConfig(
+                startLine = 10,
+                decorations =
+                    mapOf(
+                        11 to LineDecoration.Removed,
+                        12 to LineDecoration.Added,
+                    ),
+            ),
         theme = rememberTomorrowLightTheme(),
     )
 }

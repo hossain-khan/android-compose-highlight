@@ -66,7 +66,7 @@ import dev.hossain.highlight.ui.SyntaxHighlightedCode
 SyntaxHighlightedCode(
     code            = snippet,
     language        = "kotlin",
-    showLineNumbers = true,
+    style    = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
 )
 ```
 

@@ -48,7 +48,9 @@ import dev.hossain.highlight.engine.HighlightTimings
 import dev.hossain.highlight.sample.CodeSample
 import dev.hossain.highlight.sample.R
 import dev.hossain.highlight.sample.loadCodeSamples
+import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.HighlightThemeProvider
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.rememberAtomOneDarkTheme
 import dev.hossain.highlight.ui.rememberAtomOneLightTheme
@@ -194,7 +196,7 @@ fun PerfScreen() {
                                 // throwing when useProvider is false (no provider in the tree).
                                 theme = activeTheme,
                                 modifier = Modifier.fillMaxWidth(),
-                                showLineNumbers = true,
+                                style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                                 onHighlightComplete = { result ->
                                     metricsMap[sample.displayLabel] =
                                         HighlightMetrics(

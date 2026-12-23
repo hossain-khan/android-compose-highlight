@@ -31,8 +31,10 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import dev.hossain.highlight.sample.R
+import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.ExperimentalHighlightApi
 import dev.hossain.highlight.ui.HighlightThemeProvider
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedTextEditor
@@ -126,7 +128,7 @@ internal fun ReadmeQuickStartSection() {
             SyntaxHighlightedCode(
                 code = "data class Config(val enableHighlight: Boolean = true)",
                 language = "kotlin",
-                showLineNumbers = true,
+                style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
@@ -136,7 +138,7 @@ internal fun ReadmeQuickStartSection() {
             StreamingSyntaxHighlightedCode(
                 code = streamedText,
                 language = "typescript",
-                showLineNumbers = true,
+                style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
             )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))

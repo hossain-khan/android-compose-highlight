@@ -401,7 +401,7 @@ class SyntaxHighlightedCodeRobolectricTest {
                     code = "val x = 1\nval y = 2\nval z = 3",
                     language = "kotlin",
                     theme = theme,
-                    showLineNumbers = true,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                 )
             }
         }
@@ -423,7 +423,7 @@ class SyntaxHighlightedCodeRobolectricTest {
                     code = lines,
                     language = "kotlin",
                     theme = theme,
-                    showLineNumbers = true,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                 )
             }
         }

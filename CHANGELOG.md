@@ -6,12 +6,24 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- **Line config, diff background decorations, and custom gutter slot** - Added `LineConfig`, `LineDecoration`
+  (`Highlight`, `Added`, `Removed`, `Warning`, `Error` background tints), `GutterLineInfo`, and optional
+  `gutterContent` slot on `SyntaxHighlightedCode` and `StreamingSyntaxHighlightedCode` (#424, #460, #586).
+  Highlighting runs on the full source before `lineRange` slicing so multi-line constructs remain accurately
+  colored, and copying copies the displayed window when `lineRange` is active. Added a `Lines & Diff` showcase
+  tab in the sample app and a shared internal `CodeLineBlock` renderer replacing the duplicated gutter helpers.
 - **Automated consumer usage report and tracking tool** - Added `scripts/generate-consumer-report.py` to identify
   external and first-party applications consuming `dev.hossain:compose-highlight` across GitHub via multi-vector code
   search. Added interactive single-page HTML report (`resources/consumer-report/index.html`), structured JSON snapshot
   (`resources/consumer-report/data.json`), and comprehensive guide (`resources/CONSUMER_USAGE_GUIDE.md`).
 
 ### Changed
+
+- **BREAKING: Consolidated line-number configuration into `CodeBlockStyle.lineNumbers`** - Replaced the
+  `showLineNumbers` parameter on `SyntaxHighlightedCode` and `StreamingSyntaxHighlightedCode` and the
+  `lineNumberWidth` / `lineNumberColor` fields on `CodeBlockStyle` with `CodeBlockStyle.lineNumbers: LineNumberStyle?`
+  (defaults to `null` / hidden) (#584). Migrate `showLineNumbers = true` to
+  `style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default)`.
 
 - **Upgraded bundled highlight.js to 11.13.0** - Upgraded from 11.12.0 to 11.13.0 (#610), bringing ReDoS security
   fixes across 15+ grammars, Kotlin number literal and other core grammar fixes, the new built-in `odin` language

@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.highlight.engine.HighlightTimings
 import dev.hossain.highlight.sample.R
+import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import kotlinx.coroutines.Dispatchers
@@ -124,7 +126,7 @@ internal fun LargeFileSection(
                     code = currentCode,
                     language = LARGE_FILE_LANGUAGE,
                     modifier = Modifier.fillMaxWidth(),
-                    showLineNumbers = true,
+                    style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                     onHighlightComplete = { result ->
                         timings = result.timings
                     },
