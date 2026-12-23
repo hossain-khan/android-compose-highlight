@@ -2,9 +2,6 @@ package dev.hossain.highlight.ui
 
 import android.content.ClipData
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
@@ -20,13 +17,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
@@ -35,6 +30,9 @@ import dev.hossain.highlight.ui.internal.CodeLineBlock
 import dev.hossain.highlight.ui.internal.DefaultActionsSentinel
 import dev.hossain.highlight.ui.internal.DefaultHeaderSentinel
 import dev.hossain.highlight.ui.internal.DefaultLanguageLabelSentinel
+import dev.hossain.highlight.ui.internal.HorizontallyScrollableCodeContainer
+import dev.hossain.highlight.ui.internal.ViewportWidthRef
+import dev.hossain.highlight.ui.internal.isDarkColor
 import dev.hossain.highlight.ui.internal.sliceAnnotatedStringOrNull
 import dev.hossain.highlight.ui.internal.sliceTextOrNull
 import kotlinx.coroutines.launch
@@ -147,7 +145,7 @@ public fun StreamingSyntaxHighlightedCode(
             style.lineNumbers?.color?.takeIf { it != Color.Unspecified }
                 ?: (theme.safeDefaultTextColor()?.takeIf { it != Color.Unspecified } ?: style.fallbackTextColor).copy(alpha = 0.4f)
         }
-    val isDarkTheme = remember(backgroundColor) { backgroundColor.luminance() < 0.5f }
+    val isDarkTheme = remember(backgroundColor) { isDarkColor(backgroundColor) }
 
     val themedCodeStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = textColor) }
     val themedLineNumStyle = remember(theme, style, isThemeResolved) { style.textStyle.copy(color = lineNumberColor) }
@@ -194,8 +192,18 @@ public fun StreamingSyntaxHighlightedCode(
             onError = onError,
         )
     val displayedAnnotated =
-        remember(highlightedCode, lineRange) {
-            if (lineRange != null) sliceAnnotatedStringOrNull(highlightedCode, lineRange) else highlightedCode
+        remember(highlightedCode, lineRange, displayedRawCode) {
+            val sliced =
+                if (lineRange != null) {
+                    sliceAnnotatedStringOrNull(highlightedCode, lineRange)
+                } else {
+                    highlightedCode
+                }
+            if (sliced != null && sliced.text.isEmpty() && displayedRawCode.isNotEmpty()) {
+                null
+            } else {
+                sliced
+            }
         }
 
     val clipboard = LocalClipboard.current
@@ -246,23 +254,24 @@ public fun StreamingSyntaxHighlightedCode(
                 header = header,
             )
 
-            BoxWithConstraints {
-                val viewportMinWidth = if (constraints.hasBoundedWidth) maxWidth else Dp.Unspecified
-                Box(modifier = Modifier.horizontalScroll(scrollState)) {
-                    SelectionContainer {
-                        CodeLineBlock(
-                            displayAnnotated = displayedAnnotated,
-                            displayRaw = displayedRawCode,
-                            codeTextStyle = themedCodeStyle,
-                            lineNumTextStyle = themedLineNumStyle,
-                            isDarkTheme = isDarkTheme,
-                            style = style,
-                            lineConfig = lineConfig,
-                            gutterContent = gutterContent,
-                            isOutOfRange = isOutOfRange,
-                            minWidth = viewportMinWidth,
-                        )
-                    }
+            val viewportWidthRef = remember { ViewportWidthRef() }
+            HorizontallyScrollableCodeContainer(
+                scrollState = scrollState,
+                viewportWidthRef = viewportWidthRef,
+            ) {
+                SelectionContainer {
+                    CodeLineBlock(
+                        displayAnnotated = displayedAnnotated,
+                        displayRaw = displayedRawCode,
+                        codeTextStyle = themedCodeStyle,
+                        lineNumTextStyle = themedLineNumStyle,
+                        isDarkTheme = isDarkTheme,
+                        style = style,
+                        lineConfig = lineConfig,
+                        gutterContent = gutterContent,
+                        isOutOfRange = isOutOfRange,
+                        viewportWidthRef = viewportWidthRef,
+                    )
                 }
             }
         }

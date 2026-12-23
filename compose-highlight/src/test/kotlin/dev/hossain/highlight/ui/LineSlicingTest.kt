@@ -1,6 +1,7 @@
 package dev.hossain.highlight.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -10,6 +11,7 @@ import dev.hossain.highlight.ui.internal.computeLineEndOffset
 import dev.hossain.highlight.ui.internal.computeLineStartOffsets
 import dev.hossain.highlight.ui.internal.countLines
 import dev.hossain.highlight.ui.internal.findLineRangeOffsets
+import dev.hossain.highlight.ui.internal.isDarkColor
 import dev.hossain.highlight.ui.internal.resolveLineBackgroundColor
 import dev.hossain.highlight.ui.internal.sliceAnnotatedString
 import dev.hossain.highlight.ui.internal.sliceAnnotatedStringOrNull
@@ -151,5 +153,24 @@ class LineSlicingTest {
         assertThat(sliceTextOrNull("a\nb", 5..8)).isNull()
         assertThat(sliceAnnotatedStringOrNull(AnnotatedString("a\nb"), 5..8)).isNull()
         assertThat(sliceTextOrNull("a\n\nb", 2..2)).isEqualTo("")
+    }
+
+    @Test
+    fun `LineConfig snapshots caller decorations map defensively`() {
+        val mutable = mutableMapOf(2 to LineDecoration.Added)
+        val config = LineConfig(decorations = mutable)
+
+        mutable[3] = LineDecoration.Removed
+        mutable.remove(2)
+
+        assertThat(config.decorations).containsExactly(2, LineDecoration.Added)
+    }
+
+    @Test
+    fun `isDarkColor handles non-RGB color spaces without throwing`() {
+        val darkLab = Color(10f, 0f, 0f, 1f, ColorSpaces.CieLab)
+        val lightLab = Color(90f, 0f, 0f, 1f, ColorSpaces.CieLab)
+        assertThat(isDarkColor(darkLab)).isTrue()
+        assertThat(isDarkColor(lightLab)).isFalse()
     }
 }

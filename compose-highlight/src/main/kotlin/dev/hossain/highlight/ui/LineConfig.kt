@@ -3,6 +3,7 @@ package dev.hossain.highlight.ui
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import java.util.Collections
 
 /**
  * Styling and visibility configuration for the line-number gutter in [SyntaxHighlightedCode]
@@ -96,7 +97,7 @@ public data class LineNumberStyle(
  * ```
  */
 @Immutable
-public data class LineConfig(
+public class LineConfig(
     /**
      * Optional 1-indexed inclusive line range to crop and display from the source `code`
      * (e.g. `35..48`). Highlighting still runs on the full source before slicing so
@@ -111,19 +112,61 @@ public data class LineConfig(
      * Defaults to [lineRange]`.first` when [lineRange] is provided, or `1` otherwise.
      */
     public val startLine: Int = lineRange?.first ?: 1,
+    decorations: Map<Int, LineDecoration> = emptyMap(),
+) {
     /**
      * Optional per-line background decorations keyed by **displayed** line number.
      *
-     * Wrap dynamically created maps in `remember` to preserve Compose skipping.
+     * The map is defensively snapshotted into an unmodifiable copy at construction time
+     * so mutating the caller's map afterwards cannot leave Compose state stale.
      */
-    public val decorations: Map<Int, LineDecoration> = emptyMap(),
-) {
+    public val decorations: Map<Int, LineDecoration> =
+        if (decorations.isEmpty()) {
+            emptyMap()
+        } else {
+            Collections.unmodifiableMap(LinkedHashMap(decorations))
+        }
+
     init {
         require(startLine >= 0) { "startLine must be non-negative, was $startLine" }
         require(lineRange == null || (!lineRange.isEmpty() && lineRange.first >= 1)) {
             "lineRange must be a non-empty 1-indexed range, was $lineRange"
         }
     }
+
+    public operator fun component1(): IntRange? = lineRange
+
+    public operator fun component2(): Int = startLine
+
+    public operator fun component3(): Map<Int, LineDecoration> = decorations
+
+    public fun copy(
+        lineRange: IntRange? = this.lineRange,
+        startLine: Int = this.startLine,
+        decorations: Map<Int, LineDecoration> = this.decorations,
+    ): LineConfig =
+        LineConfig(
+            lineRange = lineRange,
+            startLine = startLine,
+            decorations = decorations,
+        )
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is LineConfig) return false
+        return lineRange == other.lineRange &&
+            startLine == other.startLine &&
+            decorations == other.decorations
+    }
+
+    override fun hashCode(): Int {
+        var result = lineRange?.hashCode() ?: 0
+        result = 31 * result + startLine
+        result = 31 * result + decorations.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "LineConfig(lineRange=$lineRange, startLine=$startLine, decorations=$decorations)"
 
     public companion object {
         /** Default configuration showing all lines starting at 1 with no decorations. */

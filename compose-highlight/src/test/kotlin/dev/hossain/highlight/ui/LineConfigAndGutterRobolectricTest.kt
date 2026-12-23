@@ -1,6 +1,15 @@
 package dev.hossain.highlight.ui
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -214,5 +223,65 @@ class LineConfigAndGutterRobolectricTest {
         }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("35", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `code block supports intrinsic measurement without crashing`() {
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    SyntaxHighlightedCode(
+                        code = "val a = 1\nval b = 2",
+                        language = "kotlin",
+                        theme = emptyTheme,
+                        style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
+                        lineConfig = LineConfig(decorations = mapOf(1 to LineDecoration.Added)),
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("1\n2", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `custom gutter handles appending new lines without crashing on stale layout`() {
+        var code by mutableStateOf("line1\nline2")
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = code,
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    lineConfig = LineConfig(decorations = mapOf(4 to LineDecoration.Added)),
+                    gutterContent = { info -> Text("${info.lineNumber}") },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("2", useUnmergedTree = true).assertIsDisplayed()
+
+        composeTestRule.runOnIdle {
+            code = "line1\nline2\nline3\nline4"
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("4", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `non-RGB fallback background color does not crash luminance check`() {
+        val labBackground = Color(15f, 0f, 0f, 1f, ColorSpaces.CieLab)
+        composeTestRule.setContent {
+            HighlightThemeProvider {
+                SyntaxHighlightedCode(
+                    code = "val x = 1",
+                    language = "kotlin",
+                    theme = emptyTheme,
+                    style = CodeBlockStyle(fallbackBackgroundColor = labBackground),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("val x = 1", useUnmergedTree = true).assertIsDisplayed()
     }
 }

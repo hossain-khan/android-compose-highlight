@@ -1,5 +1,7 @@
 package dev.hossain.highlight.ui.internal
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
@@ -41,6 +44,51 @@ import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import kotlin.math.roundToInt
 
 /**
+ * Mutable holder carrying the bounded viewport width in pixels from the outer layout modifier
+ * (before `horizontalScroll` relaxes `maxWidth` to `Infinity`) into [CodeLineBlock], without
+ * using `SubcomposeLayout` / `BoxWithConstraints` so parent intrinsic measurements work.
+ */
+internal class ViewportWidthRef {
+    var px: Int = 0
+}
+
+/**
+ * A single precomputed decorated row (`rowIndex` 0-based within displayed lines) and its
+ * resolved background [color].
+ */
+private class DecoratedRow(
+    val rowIndex: Int,
+    val color: Color,
+)
+
+/**
+ * Wraps [content] in a horizontally scrollable container that captures the bounded viewport
+ * width via [Modifier.layout] (preserving full intrinsic measurement support unlike
+ * `BoxWithConstraints`).
+ */
+@Composable
+internal fun HorizontallyScrollableCodeContainer(
+    scrollState: ScrollState,
+    viewportWidthRef: ViewportWidthRef,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier =
+            modifier
+                .layout { measurable, constraints ->
+                    viewportWidthRef.px = if (constraints.hasBoundedWidth) constraints.maxWidth else 0
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) {
+                        placeable.placeRelative(0, 0)
+                    }
+                }.horizontalScroll(scrollState),
+    ) {
+        content()
+    }
+}
+
+/**
  * Shared code-body renderer used by `SyntaxHighlightedCode`, its placeholder state, and
  * `StreamingSyntaxHighlightedCode`.
  *
@@ -50,11 +98,16 @@ import kotlin.math.roundToInt
  * - Uses a single `Text` fast-path for default sequential line numbers (zero extra layout nodes).
  * - Uses a [TextLayoutResult]-driven [PixelAlignedGutter] when a custom `gutterContent` slot
  *   is provided, wrapping each line slot in a `Box` so every logical line contributes exactly
- *   one measurable and stays pixel-aligned with the code body.
+ *   one measurable and aligning text lines by `FirstBaseline`.
+ * - Keys [textLayoutResult] by the displayed text so updates that add/remove lines never read
+ *   stale layout offsets.
+ * - Caches decorated rows so `drawBehind` only iterates decorated lines rather than scanning
+ *   every line on redraw.
  * - Skips line counting completely when no gutter and no decorations are active.
  * - Renders no gutter entries or decorations when [isOutOfRange] is `true`.
  * - Draws full-width line decoration background tints behind gutter, spacing, padding, and code,
- *   extending to at least [minWidth] (viewport width) for short code blocks.
+ *   extending to at least [viewportWidthRef]`.px` for short code blocks while supporting
+ *   intrinsic measurements.
  */
 @Composable
 internal fun CodeLineBlock(
@@ -68,7 +121,7 @@ internal fun CodeLineBlock(
     gutterContent: (@Composable (GutterLineInfo) -> Unit)?,
     modifier: Modifier = Modifier,
     isOutOfRange: Boolean = false,
-    minWidth: Dp = Dp.Unspecified,
+    viewportWidthRef: ViewportWidthRef? = null,
     placeholder: (@Composable () -> Unit)? = null,
 ) {
     val lineNumbersStyle = style.lineNumbers
@@ -100,7 +153,26 @@ internal fun CodeLineBlock(
             }
         }
 
-    var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // Cache only the rows that actually have a visible decoration so drawBehind is O(decorated).
+    val decoratedRows =
+        remember(hasDecorations, lineCount, lineConfig.startLine, lineConfig.decorations, isDarkTheme) {
+            if (!hasDecorations || lineCount <= 0) {
+                emptyList()
+            } else {
+                buildList {
+                    for (i in 0 until lineCount) {
+                        val decoration = lineConfig.decorations[lineConfig.startLine + i] ?: continue
+                        val color = resolveLineBackgroundColor(decoration, isDarkTheme)
+                        if (color != Color.Unspecified && color.alpha > 0f) {
+                            add(DecoratedRow(rowIndex = i, color = color))
+                        }
+                    }
+                }
+            }
+        }
+
+    // Key layout state to the displayed text so line additions/removals never read stale offsets.
+    var textLayoutResult by remember(effectiveText) { mutableStateOf<TextLayoutResult?>(null) }
 
     val density = LocalDensity.current
     val fallbackLineHeightDp =
@@ -115,22 +187,20 @@ internal fun CodeLineBlock(
         }
 
     val highlightDrawModifier =
-        if (hasDecorations) {
+        if (decoratedRows.isNotEmpty()) {
             Modifier.drawBehind {
                 val layout = textLayoutResult ?: return@drawBehind
+                val layoutText = layout.layoutInput.text.text
+                if (layoutText != effectiveText) return@drawBehind
                 val maxLineIndex = layout.lineCount - 1
                 if (maxLineIndex < 0) return@drawBehind
-                val layoutText = layout.layoutInput.text.text
 
-                for (i in 0 until lineCount) {
-                    val lineNumber = lineConfig.startLine + i
-                    val decoration = lineConfig.decorations[lineNumber] ?: continue
-                    val color = resolveLineBackgroundColor(decoration, isDarkTheme)
-                    if (color == Color.Unspecified || color.alpha == 0f) continue
-
+                for (row in decoratedRows) {
+                    val i = row.rowIndex
+                    if (i >= lineStartOffsets.size) continue
                     val startOffset = lineStartOffsets[i].coerceIn(0, layoutText.length)
                     val endOffset =
-                        if (i + 1 < lineCount) {
+                        if (i + 1 < lineStartOffsets.size) {
                             computeLineEndOffset(layoutText, startOffset, lineStartOffsets[i + 1])
                         } else {
                             layoutText.length
@@ -141,7 +211,7 @@ internal fun CodeLineBlock(
                     val bottom = layout.getLineBottom(lastVisualLine)
 
                     drawRect(
-                        color = color,
+                        color = row.color,
                         topLeft = Offset(0f, top),
                         size = Size(size.width, bottom - top),
                     )
@@ -152,8 +222,20 @@ internal fun CodeLineBlock(
         }
 
     val minWidthModifier =
-        if (hasDecorations && minWidth != Dp.Unspecified) {
-            Modifier.widthIn(min = minWidth)
+        if (decoratedRows.isNotEmpty() && viewportWidthRef != null) {
+            Modifier.layout { measurable, constraints ->
+                val minW = viewportWidthRef.px
+                val childConstraints =
+                    if (minW > constraints.minWidth && minW <= constraints.maxWidth) {
+                        constraints.copy(minWidth = minW)
+                    } else {
+                        constraints
+                    }
+                val placeable = measurable.measure(childConstraints)
+                layout(placeable.width, placeable.height) {
+                    placeable.placeRelative(0, 0)
+                }
+            }
         } else {
             Modifier
         }
@@ -182,7 +264,7 @@ internal fun CodeLineBlock(
                 annotated = displayAnnotated,
                 raw = displayRaw,
                 style = codeTextStyle,
-                onTextLayout = if (hasDecorations) { result -> textLayoutResult = result } else null,
+                onTextLayout = if (decoratedRows.isNotEmpty()) { result -> textLayoutResult = result } else null,
                 modifier = Modifier.padding(start = startPadding, end = endPadding),
             )
         } else {
@@ -192,6 +274,7 @@ internal fun CodeLineBlock(
                         PixelAlignedGutter(
                             lineCount = lineCount,
                             lineStartOffsets = lineStartOffsets,
+                            expectedText = effectiveText,
                             startLine = lineConfig.startLine,
                             decorations = lineConfig.decorations,
                             textLayoutResult = if (placeholder == null) textLayoutResult else null,
@@ -221,7 +304,7 @@ internal fun CodeLineBlock(
                         raw = displayRaw,
                         style = codeTextStyle,
                         onTextLayout =
-                            if (hasDecorations || gutterContent != null) { result -> textLayoutResult = result } else null,
+                            if (decoratedRows.isNotEmpty() || gutterContent != null) { result -> textLayoutResult = result } else null,
                     )
                 }
             }
@@ -294,6 +377,7 @@ private fun DefaultLineNumberGutter(
 private fun PixelAlignedGutter(
     lineCount: Int,
     lineStartOffsets: IntArray,
+    expectedText: String,
     startLine: Int,
     decorations: Map<Int, LineDecoration>,
     textLayoutResult: TextLayoutResult?,
@@ -322,7 +406,13 @@ private fun PixelAlignedGutter(
             }
         },
     ) { measurables, constraints ->
-        val layoutResult = textLayoutResult
+        val rawLayout = textLayoutResult
+        val layoutResult =
+            if (rawLayout != null && rawLayout.layoutInput.text.text == expectedText) {
+                rawLayout
+            } else {
+                null
+            }
         val maxVisualLine = (layoutResult?.lineCount ?: 0) - 1
         val layoutText =
             layoutResult

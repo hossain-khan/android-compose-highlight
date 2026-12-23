@@ -1,6 +1,8 @@
 package dev.hossain.highlight.ui.internal
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.AnnotatedString
 import dev.hossain.highlight.ui.LineDecoration
 
@@ -192,3 +194,10 @@ internal fun resolveLineBackgroundColor(
         isDarkTheme -> Color.White.copy(alpha = 0.10f)
         else -> Color.Black.copy(alpha = 0.06f)
     }
+
+/**
+ * Safely determines whether [color] is dark, converting non-RGB color spaces (such as
+ * CIE Lab or XYZ) to sRGB before calling [Color.luminance] so it never throws.
+ */
+internal fun isDarkColor(color: Color): Boolean =
+    (if (color.colorSpace == ColorSpaces.Srgb) color else color.convert(ColorSpaces.Srgb)).luminance() < 0.5f
