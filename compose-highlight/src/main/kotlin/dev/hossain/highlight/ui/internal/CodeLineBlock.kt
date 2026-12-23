@@ -14,6 +14,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +48,11 @@ import kotlin.math.roundToInt
  * Mutable holder carrying the bounded viewport width in pixels from the outer layout modifier
  * (before `horizontalScroll` relaxes `maxWidth` to `Infinity`) into [CodeLineBlock], without
  * using `SubcomposeLayout` / `BoxWithConstraints` so parent intrinsic measurements work.
+ *
+ * Marked `@Stable` because [px] is only written and read during the layout phase and never
+ * triggers composition invalidations.
  */
+@Stable
 internal class ViewportWidthRef {
     var px: Int = 0
 }
@@ -99,7 +104,7 @@ internal fun HorizontallyScrollableCodeContainer(
  * - Uses a [TextLayoutResult]-driven [PixelAlignedGutter] when a custom `gutterContent` slot
  *   is provided, wrapping each line slot in a `Box` so every logical line contributes exactly
  *   one measurable and aligning text lines by `FirstBaseline`.
- * - Keys [textLayoutResult] by the displayed text so updates that add/remove lines never read
+ * - Keys `textLayoutResult` by the displayed text so updates that add/remove lines never read
  *   stale layout offsets.
  * - Caches decorated rows so `drawBehind` only iterates decorated lines rather than scanning
  *   every line on redraw.
@@ -141,7 +146,7 @@ internal fun CodeLineBlock(
     val needsOffsets = !isOutOfRange && placeholder == null && (hasDecorations || gutterContent != null)
     val lineStartOffsets =
         remember(effectiveText, needsOffsets) {
-            if (needsOffsets) computeLineStartOffsets(effectiveText) else IntArray(0)
+            if (needsOffsets) computeLineStartOffsets(effectiveText) else LineStartOffsets.Empty
         }
     val lineCount =
         remember(effectiveText, isOutOfRange, needsOffsets, showAnyGutter, lineStartOffsets) {
@@ -376,7 +381,7 @@ private fun DefaultLineNumberGutter(
 @Composable
 private fun PixelAlignedGutter(
     lineCount: Int,
-    lineStartOffsets: IntArray,
+    lineStartOffsets: LineStartOffsets,
     expectedText: String,
     startLine: Int,
     decorations: Map<Int, LineDecoration>,

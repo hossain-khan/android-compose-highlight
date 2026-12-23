@@ -1,5 +1,6 @@
 package dev.hossain.highlight.ui.internal
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.luminance
@@ -45,11 +46,30 @@ internal fun countLines(text: String): Int {
 }
 
 /**
+ * Immutable wrapper around the starting character offsets of each logical line in a text string.
+ *
+ * Wrapping [IntArray] in an `@Immutable` class tells the Compose compiler that the array is never
+ * mutated after construction so internal composables such as `PixelAlignedGutter` stay skippable.
+ */
+@Immutable
+internal class LineStartOffsets(
+    val values: IntArray,
+) {
+    val size: Int get() = values.size
+
+    operator fun get(index: Int): Int = values[index]
+
+    companion object {
+        val Empty: LineStartOffsets = LineStartOffsets(IntArray(0))
+    }
+}
+
+/**
  * Computes the starting character offset of each logical line in [text],
  * supporting LF (`\n`), CRLF (`\r\n`), and CR (`\r`) delimiters.
  * The returned array length always equals [countLines]`(text)`.
  */
-internal fun computeLineStartOffsets(text: String): IntArray {
+internal fun computeLineStartOffsets(text: String): LineStartOffsets {
     val lineCount = countLines(text)
     val offsets = IntArray(lineCount)
     var lineIdx = 1
@@ -64,7 +84,7 @@ internal fun computeLineStartOffsets(text: String): IntArray {
             i++
         }
     }
-    return offsets
+    return LineStartOffsets(offsets)
 }
 
 /**

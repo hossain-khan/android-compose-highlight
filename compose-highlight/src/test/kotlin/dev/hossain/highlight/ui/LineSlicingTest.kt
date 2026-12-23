@@ -34,10 +34,10 @@ class LineSlicingTest {
 
     @Test
     fun `computeLineStartOffsets returns expected start indices`() {
-        assertThat(computeLineStartOffsets("").toList()).containsExactly(0)
-        assertThat(computeLineStartOffsets("abc").toList()).containsExactly(0)
-        assertThat(computeLineStartOffsets("ab\ncde\nf").toList()).containsExactly(0, 3, 7).inOrder()
-        assertThat(computeLineStartOffsets("a\n\nb").toList()).containsExactly(0, 2, 3).inOrder()
+        assertThat(computeLineStartOffsets("").values.toList()).containsExactly(0)
+        assertThat(computeLineStartOffsets("abc").values.toList()).containsExactly(0)
+        assertThat(computeLineStartOffsets("ab\ncde\nf").values.toList()).containsExactly(0, 3, 7).inOrder()
+        assertThat(computeLineStartOffsets("a\n\nb").values.toList()).containsExactly(0, 2, 3).inOrder()
     }
 
     @Test
@@ -135,14 +135,14 @@ class LineSlicingTest {
     fun `countLines, offsets, and slicing handle CRLF and CR delimiters`() {
         val crlf = "one\r\ntwo\r\nthree"
         assertThat(countLines(crlf)).isEqualTo(3)
-        assertThat(computeLineStartOffsets(crlf).toList()).containsExactly(0, 5, 10).inOrder()
+        assertThat(computeLineStartOffsets(crlf).values.toList()).containsExactly(0, 5, 10).inOrder()
         assertThat(computeLineEndOffset(crlf, 0, 5)).isEqualTo(3)
         assertThat(sliceText(crlf, 1..1)).isEqualTo("one")
         assertThat(sliceText(crlf, 2..3)).isEqualTo("two\r\nthree")
 
         val crOnly = "a\rb\rc"
         assertThat(countLines(crOnly)).isEqualTo(3)
-        assertThat(computeLineStartOffsets(crOnly).toList()).containsExactly(0, 2, 4).inOrder()
+        assertThat(computeLineStartOffsets(crOnly).values.toList()).containsExactly(0, 2, 4).inOrder()
         assertThat(computeLineEndOffset(crOnly, 0, 2)).isEqualTo(1)
         assertThat(sliceText(crOnly, 1..1)).isEqualTo("a")
         assertThat(sliceText(crOnly, 2..2)).isEqualTo("b")
