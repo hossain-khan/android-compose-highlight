@@ -6,7 +6,7 @@ In your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("dev.hossain:compose-highlight:0.41.1")
+    implementation("dev.hossain:compose-highlight:0.42.0")
 }
 ```
 
@@ -65,7 +65,6 @@ import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 
-// Uses the next release API (on 0.41.1, pass showLineNumbers = true instead)
 SyntaxHighlightedCode(
     code     = snippet,
     language = "kotlin",

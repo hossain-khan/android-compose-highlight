@@ -6,6 +6,14 @@ For release artifacts and APK downloads, see the [GitHub Releases page](https://
 
 ## Recent highlights
 
+### 0.42.0 - Line config, diff highlights, custom gutters, and highlight.js 11.13.0
+
+- Added `LineConfig`, `LineDecoration` (`Highlight`, `Added`, `Removed`, `Warning`, `Error` tints), `GutterLineInfo`, and optional `gutterContent` slot on `SyntaxHighlightedCode` and `StreamingSyntaxHighlightedCode`
+- Highlighting now runs on the full source before `lineRange` slicing so multi-line comments and strings stay accurate, and copy returns the displayed window
+- BREAKING: Replaced `showLineNumbers` and `CodeBlockStyle.lineNumberWidth` / `lineNumberColor` with `CodeBlockStyle.lineNumbers: LineNumberStyle?` (defaults to `null`)
+- Upgraded bundled highlight.js to 11.13.0 with ReDoS security fixes across 15+ grammars, Kotlin number literal fixes, new `odin` language, and refreshed sample themes
+- Added a `Lines & Diff` showcase tab in the sample app and clarified focus observation (`state.hasFocus`) in `SyntaxHighlightedTextEditor` docs
+
 ### 0.41.1 - Editor horizontal scrolling arrow key navigation fix
 
 - Restored vertical line navigation with Up and Down arrow keys when horizontal scrolling is enabled in `SyntaxHighlightedTextEditor`
@@ -34,14 +42,6 @@ For release artifacts and APK downloads, see the [GitHub Releases page](https://
 - Added `SyntaxHighlightedCodeDefaults.Header` exposing the standard header layout as a reusable composable
 - BREAKING: Removed legacy `copyButton` parameter in favor of the more flexible `actions` and `header` slots
 - Enabled Kotlin `explicitApi()` mode across `:compose-highlight` to enforce public API boundaries and explicit visibility
-
-### 0.38.0 - Keyboard focus trap fix, WebView hardening, and unknown language optimization
-
-- Added keyboard escape (`Key.Escape`) and focus traversal (`Shift+Tab`, `Ctrl+Tab`) to prevent keyboard traps (WCAG 2.1.2) in `SyntaxHighlightedTextEditor`
-- Optimized unknown or blank language highlighting by validating against `hljs.getLanguage()` to bypass full auto-detection, eliminating a 56x latency penalty
-- Hardened internal WebView security with disabled file/content access, blocked outbound network requests, and Content Security Policy enforcement
-- Preserved horizontal scroll state across screen rotation and LazyColumn recycling in code viewers
-- Removed broad consumer R8 keep rules to allow downstream apps to dead-code eliminate unused library components
 
 ---
 
