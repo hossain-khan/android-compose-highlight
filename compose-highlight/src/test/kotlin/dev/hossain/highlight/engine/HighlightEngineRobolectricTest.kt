@@ -408,19 +408,19 @@ class HighlightEngineRobolectricTest {
     fun `highlightJsVersion returns version and caches value`() =
         runTest {
             val engine = createReadyEngine()
-            val rawResult = JSONObject.quote("11.12.0")
+            val rawResult = JSONObject.quote("11.13.0")
 
             val deferred1 = async { engine.highlightJsVersion() }
             respondToJs(engine, rawResult)
 
             val result1 = deferred1.await()
             assertThat(result1.isSuccess).isTrue()
-            assertThat(result1.getOrThrow()).isEqualTo("11.12.0")
+            assertThat(result1.getOrThrow()).isEqualTo("11.13.0")
 
             // Second call uses cached version
             val result2 = engine.highlightJsVersion()
             assertThat(result2.isSuccess).isTrue()
-            assertThat(result2.getOrThrow()).isEqualTo("11.12.0")
+            assertThat(result2.getOrThrow()).isEqualTo("11.13.0")
 
             engine.destroy()
         }
@@ -458,7 +458,7 @@ class HighlightEngineRobolectricTest {
     fun `concurrent highlightJsVersion calls hit double-checked cache lock`() =
         runTest {
             val engine = createReadyEngine()
-            val rawResult = JSONObject.quote("11.12.0")
+            val rawResult = JSONObject.quote("11.13.0")
 
             val def1 = async { engine.highlightJsVersion() }
             val def2 = async { engine.highlightJsVersion() }
@@ -467,8 +467,8 @@ class HighlightEngineRobolectricTest {
 
             val res1 = def1.await()
             val res2 = def2.await()
-            assertThat(res1.getOrThrow()).isEqualTo("11.12.0")
-            assertThat(res2.getOrThrow()).isEqualTo("11.12.0")
+            assertThat(res1.getOrThrow()).isEqualTo("11.13.0")
+            assertThat(res2.getOrThrow()).isEqualTo("11.13.0")
 
             engine.destroy()
         }

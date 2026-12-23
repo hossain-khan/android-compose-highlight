@@ -85,19 +85,19 @@
 	<span class="hljs-keyword">return</span> &amp;s
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> Reset()   { *s = offset32 }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> Reset()  { *s = offset32 }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> Reset()   { *s = offset64 }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> Reset()  { *s = offset64 }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> Reset()  { s[<span class="hljs-number">0</span>] = offset128Higher; s[<span class="hljs-number">1</span>] = offset128Lower }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> Reset() { s[<span class="hljs-number">0</span>] = offset128Higher; s[<span class="hljs-number">1</span>] = offset128Lower }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span>   { *s = offset32 }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span>  { *s = offset32 }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span>   { *s = offset64 }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span>  { *s = offset64 }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span>  { s[<span class="hljs-number">0</span>] = offset128Higher; s[<span class="hljs-number">1</span>] = offset128Lower }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">Reset</span><span class="hljs-params">()</span></span> { s[<span class="hljs-number">0</span>] = offset128Higher; s[<span class="hljs-number">1</span>] = offset128Lower }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> Sum32() <span class="hljs-type">uint32</span>  { <span class="hljs-keyword">return</span> <span class="hljs-type">uint32</span>(*s) }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> Sum32() <span class="hljs-type">uint32</span> { <span class="hljs-keyword">return</span> <span class="hljs-type">uint32</span>(*s) }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> Sum64() <span class="hljs-type">uint64</span>  { <span class="hljs-keyword">return</span> <span class="hljs-type">uint64</span>(*s) }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> Sum64() <span class="hljs-type">uint64</span> { <span class="hljs-keyword">return</span> <span class="hljs-type">uint64</span>(*s) }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">Sum32</span><span class="hljs-params">()</span></span> <span class="hljs-type">uint32</span>  { <span class="hljs-keyword">return</span> <span class="hljs-type">uint32</span>(*s) }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">Sum32</span><span class="hljs-params">()</span></span> <span class="hljs-type">uint32</span> { <span class="hljs-keyword">return</span> <span class="hljs-type">uint32</span>(*s) }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">Sum64</span><span class="hljs-params">()</span></span> <span class="hljs-type">uint64</span>  { <span class="hljs-keyword">return</span> <span class="hljs-type">uint64</span>(*s) }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">Sum64</span><span class="hljs-params">()</span></span> <span class="hljs-type">uint64</span> { <span class="hljs-keyword">return</span> <span class="hljs-type">uint64</span>(*s) }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	hash := *s
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		hash *= prime32
@@ -107,7 +107,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	hash := *s
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		hash ^= sum32a(c)
@@ -117,7 +117,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	hash := *s
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		hash *= prime64
@@ -127,7 +127,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	hash := *s
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		hash ^= sum64a(c)
@@ -137,7 +137,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		<span class="hljs-comment">// Compute the multiplication</span>
 		s0, s1 := bits.Mul64(prime128Lower, s[<span class="hljs-number">1</span>])
@@ -150,7 +150,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> Write(data []<span class="hljs-type">byte</span>) (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">Write</span><span class="hljs-params">(data []<span class="hljs-type">byte</span>)</span></span> (<span class="hljs-type">int</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">for</span> _, c := <span class="hljs-keyword">range</span> data {
 		s[<span class="hljs-number">1</span>] ^= <span class="hljs-type">uint64</span>(c)
 		<span class="hljs-comment">// Compute the multiplication</span>
@@ -163,46 +163,46 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(data), <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> Size() <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">4</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> Size() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">4</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> Size() <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">8</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> Size() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">8</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> Size() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">16</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> Size() <span class="hljs-type">int</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">16</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">4</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">4</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">8</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">8</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">16</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">Size</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">16</span> }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> BlockSize() <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> BlockSize() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> BlockSize() <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> BlockSize() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> BlockSize() <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> BlockSize() <span class="hljs-type">int</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>   { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">BlockSize</span><span class="hljs-params">()</span></span> <span class="hljs-type">int</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	v := <span class="hljs-type">uint32</span>(*s)
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint32(in, v)
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	v := <span class="hljs-type">uint32</span>(*s)
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint32(in, v)
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	v := <span class="hljs-type">uint64</span>(*s)
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint64(in, v)
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	v := <span class="hljs-type">uint64</span>(*s)
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint64(in, v)
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	ret := byteorder.BEAppendUint64(in, s[<span class="hljs-number">0</span>])
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint64(ret, s[<span class="hljs-number">1</span>])
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> Sum(in []<span class="hljs-type">byte</span>) []<span class="hljs-type">byte</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">Sum</span><span class="hljs-params">(in []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> {
 	ret := byteorder.BEAppendUint64(in, s[<span class="hljs-number">0</span>])
 	<span class="hljs-keyword">return</span> byteorder.BEAppendUint64(ret, s[<span class="hljs-number">1</span>])
 }
@@ -219,69 +219,69 @@
 	marshaledSize128 = <span class="hljs-built_in">len</span>(magic128) + <span class="hljs-number">8</span>*<span class="hljs-number">2</span>
 )
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic32...)
 	b = byteorder.BEAppendUint32(b, <span class="hljs-type">uint32</span>(*s))
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize32))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic32a...)
 	b = byteorder.BEAppendUint32(b, <span class="hljs-type">uint32</span>(*s))
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize32))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic64...)
 	b = byteorder.BEAppendUint64(b, <span class="hljs-type">uint64</span>(*s))
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize64))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic64a...)
 	b = byteorder.BEAppendUint64(b, <span class="hljs-type">uint64</span>(*s))
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize64))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic128...)
 	b = byteorder.BEAppendUint64(b, s[<span class="hljs-number">0</span>])
 	b = byteorder.BEAppendUint64(b, s[<span class="hljs-number">1</span>])
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize128))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> AppendBinary(b []<span class="hljs-type">byte</span>) ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">AppendBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	b = <span class="hljs-built_in">append</span>(b, magic128a...)
 	b = byteorder.BEAppendUint64(b, s[<span class="hljs-number">0</span>])
 	b = byteorder.BEAppendUint64(b, s[<span class="hljs-number">1</span>])
 	<span class="hljs-keyword">return</span> b, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> MarshalBinary() ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">MarshalBinary</span><span class="hljs-params">()</span></span> ([]<span class="hljs-type">byte</span>, <span class="hljs-type">error</span>) {
 	<span class="hljs-keyword">return</span> s.AppendBinary(<span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, marshaledSize128))
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic32) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic32)]) != magic32 {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -292,7 +292,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum32a)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic32a) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic32a)]) != magic32a {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -303,7 +303,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic64) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic64)]) != magic64 {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -314,7 +314,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum64a)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic64a) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic64a)]) != magic64a {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -325,7 +325,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic128) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic128)]) != magic128 {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -337,7 +337,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span></span> UnmarshalBinary(b []<span class="hljs-type">byte</span>) <span class="hljs-type">error</span> {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(s *sum128a)</span> <span class="hljs-title">UnmarshalBinary</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">error</span> {
 	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(b) &lt; <span class="hljs-built_in">len</span>(magic128a) || <span class="hljs-type">string</span>(b[:<span class="hljs-built_in">len</span>(magic128a)]) != magic128a {
 		<span class="hljs-keyword">return</span> errors.New(<span class="hljs-string">&quot;hash/fnv: invalid hash state identifier&quot;</span>)
 	}
@@ -349,32 +349,32 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum32)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum32)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum32a)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum32a)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum64)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum64)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum64a)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum64a)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum128)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum128)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum128a)</span></span> Clone() (hash.Cloner, <span class="hljs-type">error</span>) {
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(d *sum128a)</span> <span class="hljs-title">Clone</span><span class="hljs-params">()</span></span> (hash.Cloner, <span class="hljs-type">error</span>) {
 	r := *d
 	<span class="hljs-keyword">return</span> &amp;r, <span class="hljs-literal">nil</span>
 }

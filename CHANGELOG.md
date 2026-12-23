@@ -11,6 +11,15 @@ All notable changes to this project will be documented in this file.
   search. Added interactive single-page HTML report (`resources/consumer-report/index.html`), structured JSON snapshot
   (`resources/consumer-report/data.json`), and comprehensive guide (`resources/CONSUMER_USAGE_GUIDE.md`).
 
+### Changed
+
+- **Upgraded bundled highlight.js to 11.13.0** - Upgraded from 11.12.0 to 11.13.0 (#610), bringing ReDoS security
+  fixes across 15+ grammars, Kotlin number literal and other core grammar fixes, the new built-in `odin` language
+  (now 195 canonical languages and 188 aliases, including `odinlang` and `rocq`), refreshed HTML test fixtures, and
+  updated sample app themes (266 minified CSS themes, adding `ice`, `paper`, `night-coder-*`, `tears-of-the-wild`, and
+  `github-adaptive`, plus updated `srcery` and `gml`). Note: `github-adaptive.min.css` uses CSS `light-dark(...)`,
+  which `ThemeParser` does not currently parse.
+
 ### Documentation
 
 - **Documented focus observation pattern in SyntaxHighlightedTextEditor** - Clarified in KDoc and reference docs

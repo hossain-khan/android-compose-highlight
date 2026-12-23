@@ -272,6 +272,7 @@ public object HighlightLanguage {
             "scpt" to "applescript",
             "nix" to "nix",
             "nginx" to "nginx",
+            "odin" to "odin",
             "pgsql" to "pgsql",
             "pro" to "prolog",
         )
