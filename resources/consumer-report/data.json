@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T02:09:21.430633+00:00",
+  "generated_at": "2026-12-23T17:38:16.755600+00:00",
   "repository": "hossain-khan/android-compose-highlight",
   "summary": {
     "total_consumers": 16,
     "third_party_consumers": 7,
     "first_party_consumers": 9,
-    "total_consumer_stars": 16318,
+    "total_consumer_stars": 16495,
     "latest_detected_version": "0.41.1",
     "version_distribution": {
       "0.41.1": 6,
@@ -22,9 +22,9 @@
       "description": "\ud83d\uddbc\ufe0f Image Toolbox is a powerful app for advanced image manipulation. It offers dozens of features, from basic tools like crop and draw to filters, OCR, and a wide range of image processing options",
       "category": "Third-Party App",
       "category_group": "3rd-party",
-      "stars": 16066,
-      "forks": 713,
-      "open_issues": 0,
+      "stars": 16214,
+      "forks": 720,
+      "open_issues": 4,
       "license": "Apache-2.0",
       "language": "Kotlin",
       "detected_version": "0.41.1",
@@ -39,8 +39,8 @@
       ],
       "highlight": "Flagship 15,500+ star image manipulation tool for Android. Uses compose-highlight for live GLSL shader editing in Shader Studio and code preview.",
       "verified_usage": "Uses rememberHighlightedCode and custom VisualTransformation in Shader Studio and Code Preview components.",
-      "updated_at": "2026-12-14T00:58:57Z",
-      "pushed_at": "2026-12-13T13:56:33Z",
+      "updated_at": "2026-12-23T17:20:30Z",
+      "pushed_at": "2026-12-22T12:51:54Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/52178347?v=4"
     },
     {
@@ -50,9 +50,9 @@
       "description": "Run Claude Code and OpenCode on your Android phone, no computer needed. Or follow and steer agents on your computer: live sessions, tool approvals and diffs.",
       "category": "Third-Party App",
       "category_group": "3rd-party",
-      "stars": 228,
-      "forks": 42,
-      "open_issues": 40,
+      "stars": 255,
+      "forks": 47,
+      "open_issues": 47,
       "license": "MIT",
       "language": "Kotlin",
       "detected_version": "Unknown",
@@ -63,8 +63,8 @@
       ],
       "highlight": "Run Claude Code and OpenCode on your Android phone, no computer needed. Or follow and steer agents on your computer: live sessions, tool approvals and diffs.",
       "verified_usage": "",
-      "updated_at": "2026-12-12T21:49:55Z",
-      "pushed_at": "2026-12-14T00:23:11Z",
+      "updated_at": "2026-12-22T21:04:07Z",
+      "pushed_at": "2026-12-23T13:17:57Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/104366884?v=4"
     },
     {
@@ -89,7 +89,7 @@
       "highlight": "Privacy-focused offline Android AI chat application. Uses HighlightThemeProvider and SyntaxHighlightedCode to render markdown code responses.",
       "verified_usage": "Renders code blocks inside LatexText composable with HighlightThemeProvider and SyntaxHighlightedCode.",
       "updated_at": "2026-11-06T04:17:28Z",
-      "pushed_at": "2026-12-12T14:41:09Z",
+      "pushed_at": "2026-12-14T13:43:29Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/158145318?v=4"
     },
     {
@@ -115,7 +115,7 @@
       "highlight": "Editor de HTML, CSS y JavaScript de c\u00f3digo abierto para Android, con vista previa en vivo, resaltado de sintaxis y archivos recientes. Escribe y prueba p\u00e1ginas web desde tu tel\u00e9fono.",
       "verified_usage": "",
       "updated_at": "2026-11-14T07:59:43Z",
-      "pushed_at": "2026-11-14T02:06:24Z",
+      "pushed_at": "2026-12-21T03:23:25Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/314009497?v=4"
     },
     {
@@ -201,7 +201,7 @@
       "category_group": "first-party",
       "stars": 9,
       "forks": 1,
-      "open_issues": 2,
+      "open_issues": 6,
       "license": "MIT",
       "language": "Kotlin",
       "detected_version": "0.41.1",
@@ -215,7 +215,7 @@
       "highlight": "Remote notification utility app published on Google Play with JSON syntax highlighting for notification payloads.",
       "verified_usage": "Uses compose-highlight in ConfigureNotificationMediumScreen to highlight alert payload configurations.",
       "updated_at": "2026-11-12T19:58:01Z",
-      "pushed_at": "2026-12-11T10:40:56Z",
+      "pushed_at": "2026-12-16T00:10:08Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/99822?v=4"
     },
     {
@@ -225,7 +225,7 @@
       "description": "Experimental companion app to monitor TRMNL devices on the go!",
       "category": "First-Party Companion",
       "category_group": "first-party",
-      "stars": 7,
+      "stars": 9,
       "forks": 0,
       "open_issues": 9,
       "license": "MIT",
@@ -239,7 +239,7 @@
       ],
       "highlight": "Experimental companion app to monitor TRMNL devices on the go!",
       "verified_usage": "",
-      "updated_at": "2026-10-18T12:38:29Z",
+      "updated_at": "2026-12-16T00:55:09Z",
       "pushed_at": "2026-12-10T06:24:35Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/99822?v=4"
     },
@@ -286,7 +286,7 @@
       "language": "Kotlin",
       "detected_version": "0.41.1",
       "version_file": "gradle/libs.versions.toml",
-      "files_count": 12,
+      "files_count": 11,
       "files": [
         ".github/code-reviewer.md",
         "AGENTS.md",
@@ -297,7 +297,6 @@
         "app/src/main/java/dev/hossain/codematex/ui/screens/chat/ChatMessageViews.kt",
         "app/src/main/java/dev/hossain/codematex/ui/screens/chat/ChatScreenUi.kt",
         "app/src/main/java/dev/hossain/codematex/ui/screens/lessons/LessonScreenUi.kt",
-        "app/src/main/java/dev/hossain/codematex/ui/screens/lessons/snippet/InteractiveSnippetSubUi.kt",
         "docs/DESIGN_GUIDELINES.md",
         "gradle/libs.versions.toml"
       ],
@@ -321,7 +320,7 @@
       "language": "Kotlin",
       "detected_version": "0.41.0",
       "version_file": "gradle/libs.versions.toml",
-      "files_count": 16,
+      "files_count": 14,
       "files": [
         ".github/copilot-instructions.md",
         "README.md",
@@ -332,11 +331,9 @@
         "app/src/main/java/dev/hossain/highlight/demo/circuit/highlight/MultiLanguageScreen.kt",
         "app/src/main/java/dev/hossain/highlight/demo/circuit/highlight/RememberHelpersScreen.kt",
         "app/src/main/java/dev/hossain/highlight/demo/circuit/highlight/TextEditorScreen.kt",
-        "app/src/main/java/dev/hossain/highlight/demo/circuit/highlight/ThemeDiscoveryScreen.kt",
         "app/src/main/java/dev/hossain/highlight/demo/circuit/highlight/ThemeVariantsScreen.kt",
         "app/src/main/java/dev/hossain/highlight/demo/circuit/overlay/AppInfoOverlay.kt",
         "app/src/main/java/dev/hossain/highlight/demo/data/ExampleAppVersionService.kt",
-        "app/src/main/java/dev/hossain/highlight/demo/di/ComposeAppComponentFactory.kt",
         "app/src/main/java/dev/hossain/highlight/demo/ui/theme/Type.kt",
         "gradle/libs.versions.toml"
       ],
@@ -350,7 +347,7 @@
       "repo": "hossain-khan/android-hi-light",
       "title": "Snippet (HiLight)",
       "url": "https://github.com/hossain-khan/android-hi-light",
-      "description": "Official demo app for `compose-highlight` library \u2014 a personal code notebook with syntax highlighting, GitHub Gist import, and AI chat.",
+      "description": "Official demo app for `compose-highlight` library - a personal code notebook with syntax highlighting, GitHub Gist import, and AI chat.",
       "category": "First-Party Showcase",
       "category_group": "first-party",
       "stars": 0,
@@ -360,7 +357,7 @@
       "language": "Kotlin",
       "detected_version": "0.41.1",
       "version_file": "gradle/libs.versions.toml",
-      "files_count": 32,
+      "files_count": 33,
       "files": [
         ".github/code-reviewer.md",
         "AGENTS.md",
@@ -393,12 +390,13 @@
         "project-resources/docs/specs/2026-09-10-hilight-demo-app-design.md",
         "project-resources/google-play/listing/store-listing.txt",
         "scripts/play-store/config.v0.27.0-dark.json",
-        "scripts/play-store/config.v0.27.0.json"
+        "scripts/play-store/config.v0.27.0.json",
+        "scripts/play-store/config.v0.28.0-dark.json"
       ],
       "highlight": "Official flagship demo app and personal code notebook published on Google Play. Features live interactive showcase gallery for all library composables.",
       "verified_usage": "Deep integration across 33 files; exercises SyntaxHighlightedCode, StreamingSyntaxHighlightedCode, and SyntaxHighlightedTextEditor.",
-      "updated_at": "2026-12-09T12:05:25Z",
-      "pushed_at": "2026-12-11T11:19:07Z",
+      "updated_at": "2026-12-16T07:18:26Z",
+      "pushed_at": "2026-12-16T07:32:19Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/99822?v=4"
     },
     {
@@ -422,7 +420,7 @@
       "highlight": "Technical blog article exploring streaming syntax highlighting architecture for LLMs in Jetpack Compose.",
       "verified_usage": "Full technical deep dive article on compose-highlight streaming architecture.",
       "updated_at": "2026-11-06T22:42:08Z",
-      "pushed_at": "2026-11-06T22:42:05Z",
+      "pushed_at": "2026-12-14T22:09:20Z",
       "avatar_url": "https://avatars.githubusercontent.com/u/99822?v=4"
     },
     {
