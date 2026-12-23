@@ -16,9 +16,10 @@ All notable changes to this project will be documented in this file.
 - **Upgraded bundled highlight.js to 11.13.0** - Upgraded from 11.12.0 to 11.13.0 (#610), bringing ReDoS security
   fixes across 15+ grammars, Kotlin number literal and other core grammar fixes, the new built-in `odin` language
   (now 195 canonical languages and 188 aliases, including `odinlang` and `rocq`), refreshed HTML test fixtures, and
-  updated sample app themes (266 minified CSS themes, adding `ice`, `paper`, `night-coder-*`, `tears-of-the-wild`, and
-  `github-adaptive`, plus updated `srcery` and `gml`). Note: `github-adaptive.min.css` uses CSS `light-dark(...)`,
-  which `ThemeParser` does not currently parse.
+  updated sample app themes (265 minified CSS themes, adding `ice`, `paper`, `night-coder-*`, and `tears-of-the-wild`,
+  plus updated `srcery` and `gml`). Excluded `github-adaptive.min.css` in `scripts/refresh-sample-themes.sh` because
+  it uses CSS `light-dark(...)`, which `ThemeParser` does not support (separate `github` and `github-dark` themes are
+  already bundled for `HighlightThemeProvider`).
 
 ### Documentation
 

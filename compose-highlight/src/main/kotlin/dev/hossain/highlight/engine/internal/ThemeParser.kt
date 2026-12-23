@@ -43,6 +43,8 @@ import kotlin.math.roundToInt
  * - Descendant and sibling combinators (e.g. `.hljs-meta .hljs-keyword`, `.hljs > a`, `+`, `~`).
  * - Pseudo-elements and pseudo-classes (e.g. `.hljs::selection`, `.hljs:hover`).
  * - CSS custom properties / variables (`var(--*)`) and keywords (`inherit`, `currentColor`).
+ * - CSS `light-dark(...)` color functions (e.g. `github-adaptive.min.css`). This library models
+ *   light/dark switching via separate `HighlightTheme` instances on `HighlightThemeProvider`.
  * - Non-[SpanStyle] declarations (e.g. `text-decoration`, `opacity`, `display`, `padding`).
  */
 internal object ThemeParser {

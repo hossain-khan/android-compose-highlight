@@ -1,6 +1,6 @@
 # Re-downloading highlight.js Themes
 
-The sample app bundles **266 minified CSS theme files** for highlight.js 11.13.0
+The sample app bundles **265 minified CSS theme files** for highlight.js 11.13.0
 under `sample/src/main/assets/themes/`.
 
 ## Upgrading Highlight.js
