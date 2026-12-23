@@ -27,6 +27,12 @@ All notable changes to this project will be documented in this file.
   that `modifier` is attached to the outer `Surface` container, so callers observing focus via `onFocusChanged`
   should inspect `state.hasFocus` rather than `state.isFocused`.
 
+### Removed
+
+- **JetBrains Junie GitHub workflows and config** - Removed `.github/workflows/junie.yml`,
+  `.github/workflows/junie-code-review.yml`, `.junie/guidelines.md`, `resources/JUNIE_AUTOMATION.md`, and the
+  corresponding section in `.github/copilot-instructions.md`.
+
 ## [0.41.1] - 2026-11-06
 
 ### Fixed
